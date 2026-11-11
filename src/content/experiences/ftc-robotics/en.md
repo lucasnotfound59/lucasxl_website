@@ -1,6 +1,6 @@
 ---
 title: "FTC Robotics"
-summary: "Team-based robotics work around Java, the FTC SDK, robot control, and iterative engineering."
+summary: "FTC team software work: driver control, shooter-tuning tools, data collection, and a shared knowledge bank for teammates and AI agents."
 coverAlt: "FTC robot numbered 20827 on a practice field"
 ---
 
@@ -14,7 +14,7 @@ My project records include FTC team engineering and software-development work.
 
 ## My Contribution
 
-The exact team role and personally owned modules will be added after confirmation.
+My software work includes driver-control iteration, shooter-tuning and data-collection tools, and the [FTC Knowledge Bank](/projects/ftc-knowledge-bank/). These contributions sit within team engineering; this page does not assign me an unconfirmed formal team title.
 
 ## Selected Work
 
@@ -38,7 +38,9 @@ The exact team role and personally owned modules will be added after confirmatio
 </div>
 
 
-Topics include the FTC SDK, Java control code, autonomous and driver-controlled operation, and tuning workflows.
+October development records include field-centric driver control and hold-to-run mechanism controls, plus a shooter PIDF tuning tool. The tuner records speed drop and recovery around four manually marked shots, exports CSV summaries, and has a computer-side USB receiver. Software checks and builds were completed in those development sessions; physical four-ball trials, landing accuracy, real USB transfer, and robot STOP behavior still require hardware verification.
+
+The knowledge bank provides a separate place for team learning, deterministic coding-rule selection, and review of AI-assisted code changes.
 
 ## Learning and Reflection
 

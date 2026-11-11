@@ -1,0 +1,14 @@
+{
+  "slug": "gotc-hackathon-platform",
+  "kind": "project",
+  "template": "engineering",
+  "category": "Event Infrastructure",
+  "status": "published",
+  "startDate": "2026-10-29",
+  "endDate": "2026-11-08",
+  "cover": "/images/default-cover.svg",
+  "order": 11,
+  "links": [
+    {"label": "GitHub", "url": "https://github.com/simonchenjh98/gotc-ai-hackathon-2026"}
+  ]
+}

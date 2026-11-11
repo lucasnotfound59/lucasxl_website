@@ -1,6 +1,6 @@
 ---
 title: "FTC Knowledge Bank"
-summary: "A knowledge base for new FTC teammates and a Kotlin standards guide for AI agents, covering coding conventions and tool usage."
+summary: "An FTC learning resource and deterministic rule CLI for AI-assisted development, with diff checks, a local dashboard, and review history."
 coverAlt: "Geometric placeholder cover for the FTC Knowledge Bank"
 ---
 
@@ -10,7 +10,7 @@ New teammates need a place to learn, while AI coding agents need explicit guidan
 
 ## My Responsibilities
 
-I created the team's knowledge bank, bringing together learning guidance for students and Kotlin coding and tool-use standards for AI agents.
+I created and iterated on the team's knowledge bank, bringing together student learning resources, Kotlin and tool-use rules for AI agents, a deterministic command-line rule engine, and a local management dashboard.
 
 ## System Overview
 
@@ -20,20 +20,24 @@ The knowledge bank gives new team members a shared reference for learning and fi
 
 ### 2. Kotlin standards and tool-use guidance for AI agents
 
-The same knowledge bank provides AI agents with coding conventions and guidance on how to use development tools. Its purpose is to keep agent-assisted work aligned with the team's standards.
+Agents use explicit team, season, and architecture contexts. The CLI validates the knowledge base, resolves applicable rules and conflicts, and checks code changes. Machine-checkable violations and reminders that require semantic review remain separate.
+
+### 3. A local dashboard and review history
+
+The dashboard supports rule editing, candidate review, resolution, and audit inspection. Rule writes require a preview, whole-library validation, and a version check. Recorded review statements refer to a specific historical check; they do not automatically validate later code.
 
 ## Implementation Process
 
-The project organizes knowledge for two uses: explanations that teammates can learn from, and explicit rules that AI agents can follow when working with Kotlin code and tools.
+The project grew from reference material into a workflow: resolve the rules before editing, check the diff, and review reminders against the actual code. Dashboard iteration focused on stale previews, preserving drafts after external edits, and preventing delayed responses from overwriting newer state. Changing the team, season, architecture profile, or patch marks old results stale until the check is rerun.
 
 ## Testing and Iterations
 
-Specific validation examples and iteration records will be added here.
+The October 29 dashboard validation recorded 19 frontend state tests and 44 focused backend tests passing. A real browser journey used an isolated knowledge base to change rule content and scope, preview it, save it, and verify persistence. Another journey confirmed that changing the team invalidated the previous result. These are historical software checks, not robot tests.
 
 ## Results
 
-The project serves as both a team learning resource and an AI-agent coding reference. This overview does not claim automated enforcement or measured improvements in code quality.
+The result combines learning material with deterministic rule selection, selected automated diff checks, and a dashboard for inspecting calls and recording review. Semantic reminders still need actual review. Coverage is limited to integrated entry points and supported versions; the tool does not monitor every external agent action.
 
 ## Failures and Lessons
 
-Specific challenges and lessons will be added here.
+A rule catalog alone cannot tell whether an agent used the right context or checked the code it finally wrote. Versioned inputs and explicit check stages make that distinction visible. Passing static checks still cannot establish Robot Controller, Driver Station, or physical robot safety.
