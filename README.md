@@ -27,6 +27,7 @@ The site follows `prefers-color-scheme` by default and offers **System / Light /
 - Light mode is the original paper-and-ink Riso design and is unchanged.
 - Dark mode is the approved **C 星空** design: near-black blue paper, lower-luminance text, dimmed content images, and a low-contrast starfield canvas with slow drift, twinkle, pointer parallax, and rare shooting stars.
 - `prefers-reduced-motion: reduce` renders the starfield statically; the animation also pauses when the tab is hidden.
+- Hover gently brightens nearby stars and reveals short constellation lines. Moving the pointer displaces stars with a soft spring response; leaving restores them. Touch contact supports the same effect while preserving native scrolling, and release/cancellation fades it out.
 - High-contrast colour is reserved for body text, links, focus, and interaction feedback; decorative borders, chips, timeline marks, and the footer emboss stay low contrast.
 - The `theme-color` meta is `#F3EEE3` in light and `#060811` in dark.
 
