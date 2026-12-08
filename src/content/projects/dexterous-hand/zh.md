@@ -1,12 +1,12 @@
 ---
-title: "灵巧手探索"
-summary: "探索 16 自由度腱驱动灵巧手、视觉遥操作，以及感知到执行的连接。"
+title: "Dexterous Hand Exploration"
+summary: "探索 16-DOF Tendon-Driven Hand、Vision-Based Teleoperation，以及感知到执行的连接。"
 coverAlt: "工作台上白色腱驱动机械手的近景"
 ---
 
 ## 问题与约束
 
-探索视觉与关节状态信息如何支持灵巧手控制。
+探索视觉与关节状态信息如何支持 Dexterous Hand 控制。
 
 ## 个人职责
 
@@ -14,7 +14,7 @@ coverAlt: "工作台上白色腱驱动机械手的近景"
 
 ## 系统概览
 
-项目涉及腱驱动手、总线舵机与视觉遥操作流程。
+项目涉及 Tendon-Driven Hand、Bus Servos 与 Vision-Based Teleoperation 流程。
 
 ## 实现过程
 
@@ -26,7 +26,7 @@ coverAlt: "工作台上白色腱驱动机械手的近景"
 </div>
 
 
-探索内容包括 MediaPipe 手部追踪、舵机配置，以及学习型控制工具。
+探索内容包括 MediaPipe Hand Tracking、舵机配置，以及 Learning-Based Control 工具。
 
 ## 测试与迭代
 

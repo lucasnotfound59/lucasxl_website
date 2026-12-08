@@ -1,36 +1,40 @@
 ---
-title: "BFIbs-Ensemble 计算生物学"
-summary: "探索晶体学 B-factor 能否帮助刻画交叉对接难度，并为集成对接提供参考。"
+title: "CMU CompBio夏校"
+summary: "我参加了 Carnegie Mellon University 的 CompBio 夏校，并参与 BFIbs-Ensemble 项目的 Pipeline、Cross-Docking 和 Ensemble Docking 工作。"
 coverAlt: "CMU 校园的草坪与旗杆"
 ---
 
+## 我的夏校经历
+
+2026 年夏天，我参加了 Carnegie Mellon University 的 Pre-College Program in Computational Biology（CMU CompBio 夏校）。期间我参与了 BFIbs-Ensemble 项目，探索如何为 Molecular Docking 选择蛋白质结构。
+
 ## 研究问题
 
-晶体学 B-factor 能否帮助预测交叉对接难度，并为集成对接提供参考？
+Crystallographic B-factor 能否帮助预测 Cross-Docking 难度，并为 Ensemble Docking 提供参考？
 
 ## 为什么重要
 
-选择合适的蛋白质结构，是计算对接流程的重要环节。
+选择合适的蛋白质结构，是 Docking Pipeline 的重要环节。
 
 ## 个人贡献
 
-已记录的个人贡献包括流程架构、交叉对接和集成对接阶段。
+我参与了 BFIbs-Ensemble 的 Pipeline 架构设计，以及 Cross-Docking 和 Ensemble Docking 两个阶段的工作。
 
 ## 研究方法
 
-流程结合蛋白质结构处理、分子对接，以及结构指标和对接指标的分析。
+Pipeline 涵盖蛋白质结构处理、Molecular Docking，以及结构与 Docking 指标分析。
 
 ## 结果与证据
 
-项目记录包含 CDK1、CDK2 与胰蛋白酶的实验，以及分析表格和可视化。
+项目记录包含 CDK1、CDK2 与 Trypsin 的实验，以及分析表格和可视化。
 
 ## 局限
 
-对接结果与结构相关性属于计算证据，不是治疗方法的临床或实验验证。
+Docking 结果与结构相关性属于计算证据，不是治疗方法的临床或实验验证。
 
 ## 反思与下一步
 
-补充流程图，并简要说明发现及其局限。
+后续我想整理 Pipeline 和实验结果，说明它们如何帮助选择蛋白质结构。
 
 ## CMU 学习生活
 

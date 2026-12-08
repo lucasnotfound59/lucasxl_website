@@ -1,8 +1,12 @@
 ---
-title: "BFIbs-Ensemble"
-summary: "Investigating whether crystallographic B-factors can help characterize cross-docking difficulty and guide ensemble docking."
+title: "CMU CompBio Summer Program"
+summary: "I attended Carnegie Mellon University’s Pre-College Program in Computational Biology and contributed to the BFIbs-Ensemble docking project."
 coverAlt: "A green campus quad and flagpole at CMU"
 ---
+
+## My Summer at CMU
+
+I attended Carnegie Mellon University’s Pre-College Program in Computational Biology in summer 2026. One part of my summer was working on BFIbs-Ensemble, a project that explored how to choose protein structures for molecular docking.
 
 ## Research Question
 
@@ -14,7 +18,7 @@ Choosing suitable protein structures is an important part of a computational doc
 
 ## My Role
 
-My documented contributions include pipeline architecture, cross-docking, and ensemble-docking stages.
+I contributed to the BFIbs-Ensemble pipeline architecture and worked on its Cross-Docking and Ensemble Docking stages.
 
 ## Methodology
 
@@ -30,7 +34,7 @@ Docking and structural correlations are computational evidence, not clinical or 
 
 ## Reflection and Next Steps
 
-Add a pipeline diagram and a concise account of the findings and their limitations.
+I want to document the pipeline and what the docking results can tell us about protein structure selection.
 
 ## CMU Moments
 
