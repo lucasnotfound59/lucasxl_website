@@ -1,0 +1,82 @@
+---
+import {widths,inputs,infer} from '../scripts/network.js';
+const {values,edges}=infer(inputs[0]);
+const nodes=widths.map((n:number,l:number)=>Array.from({length:n},(_,j)=>{
+  const u=j-(n-1)/2;
+  return {x:[90,259,432,603][l]!+u*5,y:[291,274,250,233][l]!+u*69,l,j,value:values[l]![j]!};
+}));
+const paths=nodes.slice(0,-1).flatMap((layer,l)=>layer.flatMap(from=>nodes[l+1]!.map(to=>({
+  key:[l,from.j,to.j].join('-'),level:l,active:edges[l]![to.j]![from.j]!>.38,
+  path:'M'+from.x+' '+from.y+'L'+to.x+' '+to.y
+}))));
+---
+<figure id="network" class="network">
+  <div class="network-stage">
+    <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+    <svg class="net-diagram" viewBox="0 0 720 510" aria-hidden="true">
+      <defs>
+        <linearGradient id="silver" x1="0" y1="0" x2=".78" y2="1">
+          <stop stop-color="#f7fafb"/><stop offset=".21" stop-color="#a6afb9"/><stop offset=".45" stop-color="#f9fafb"/><stop offset=".71" stop-color="#868e99"/><stop offset="1" stop-color="#d7dce2"/>
+        </linearGradient>
+        <linearGradient id="side" x1="0" y1="0" x2=".05" y2="1">
+          <stop stop-color="#1f252a"/><stop offset=".22" stop-color="#869099"/><stop offset=".58" stop-color="#41484f"/><stop offset=".89" stop-color="#14181d"/><stop offset="1" stop-color="#545c60"/>
+        </linearGradient>
+        <radialGradient id="core" cx=".36" cy=".22" r=".8">
+          <stop stop-color="#697179"/><stop offset=".5" stop-color="#30363e"/><stop offset="1" stop-color="#111417"/>
+        </radialGradient>
+        <radialGradient id="ember" cx=".3" cy=".25" r=".9">
+          <stop stop-color="#ffce8d"/><stop offset=".36" stop-color="#ff8535"/><stop offset=".78" stop-color="#ff5105"/><stop offset="1" stop-color="#be3804"/>
+        </radialGradient>
+        <linearGradient id="glass" x1="0" y1=".1" x2=".86" y2="1">
+          <stop stop-color="#b9c6ce" stop-opacity=".37"/><stop offset=".3" stop-color="#eef6f9" stop-opacity=".25"/><stop offset=".69" stop-color="#9eaebc" stop-opacity=".15"/><stop offset="1" stop-color="#6c7b8c" stop-opacity=".29"/>
+        </linearGradient>
+        <g id="socket" stroke-linejoin="round">
+          <path d="M-7 -23C-32 -23 -32 21 -7 23H0V-23Z" fill="url(#side)" stroke="#2c333b" stroke-width="1.2"/>
+          <ellipse rx="19.8" ry="23" fill="url(#silver)" stroke="#2f3840" stroke-width="1.2"/>
+          <ellipse rx="17.3" ry="20" fill="url(#side)" stroke="#f4f5f4" stroke-width=".8"/>
+          <ellipse rx="13.2" ry="15.4" fill="url(#core)" stroke="#16191b"/>
+          <ellipse rx="18.5" ry="21.5" fill="none" stroke="#25292f" stroke-dasharray="1.1 4.5" stroke-width="1.35"/>
+        </g>
+      </defs>
+      {nodes.map(layer=>{
+        const top=layer[0]!,hh=layer.at(-1)!.y-top.y+86;
+        return <g transform={'translate('+top.x+' '+top.y+') skewX(4)'}>
+          <path d={'M-39 -43l72 15v'+hh+'l-72 -15Z'} fill="url(#glass)" stroke="var(--net-plate)" stroke-width="1.25" />
+          <path d={'M-39 -43l-6 3v'+hh+'l72 15 6 -3 -72 -15Z'} fill="var(--net-rim)" stroke="var(--net-plate)" />
+          <path d={'M-34 -36v'+(hh-16)+'M27 -23v'+(hh-16)} stroke="var(--net-plate)" fill="none" stroke-dasharray="2 5"/>
+          {[-29,22].map(x=>[-32,hh-53].map(y=><circle cx={x} cy={y+x*.2+7} r="3" stroke="#4b5156" stroke-width=".75" fill="url(#silver)"/>))}
+        </g>
+      })}
+      {paths.map(({key,level,active,path})=><g data-edge={key} class:list={['synapse','pass-'+level,{conducts:active}]}>
+        <path d={path} class="trace"/>
+        <path d={path} class="flow" pathLength="100"/>
+      </g>)}
+      {nodes.flat().map(({x,y,l,j,value})=><g transform={'translate('+x+' '+y+') rotate(-4)'} data-neuron={l+'-'+j}
+          class:list={['neuron',{lit:l===3?value===Math.max(...values[3]!):value>.52}]}>
+        <use href="#socket"/>
+        <ellipse class="level" rx="15.1" ry="17.8" fill="none" stroke-width="2.3" pathLength="100" transform="rotate(180)" stroke-dasharray={value*100+' 100'}/>
+        <ellipse class="core" rx="9.2" ry="10.6"/>
+        <path d="m-5 -4 3 -2" stroke="#ffffff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+      </g>)}
+      {nodes[3]!.map(({x,y,j,value})=><g>
+        <path d={'M'+(x+25)+' '+y+'H649'} class="lead"/>
+        <text x="656" y={y+6} data-score={j} class:list={['score',{winner:value===Math.max(...values[3]!)}]}>{(value*100).toFixed(1)}%</text>
+      </g>)}
+      <g class="network-labels">
+        <path class="lead" d="M20 119H47L76 151M505 411H425L413 383"/>
+        <circle cx="76" cy="151" r="3" fill="var(--signal)"/><circle cx="413" cy="383" r="3" fill="var(--signal)"/>
+        <text x="20" y="110" data-net-lang="en">INPUT</text><text x="20" y="110" data-net-lang="zh">输入</text>
+        <text x="510" y="416" data-net-lang="en">HIDDEN LAYERS</text><text x="510" y="416" data-net-lang="zh">隐藏层</text>
+        <text x="627" y="92" data-net-lang="en">OUTPUT</text><text x="627" y="92" data-net-lang="zh">输出</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption>
+    <div class="caption mono">
+      <div><span data-lang="en">Neural network</span><span data-lang="zh" hidden>神经网络</span></div>
+      <div>4 → 6 → 6 → 3</div>
+    </div>
+    <button class="motion signal-run" type="button"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span data-lang="en">Pause</span><span data-lang="zh" hidden>暂停</span></button>
+    <button class="signal-step" type="button"><span data-lang="en">Next input</span><span data-lang="zh" hidden>下组输入</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </figcaption>
+</figure>

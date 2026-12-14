@@ -44,6 +44,7 @@ function localizeControls() {
     ],
     ['.reset', 'Reset view', '重置视图'],
     ['.switch', 'Model display', '模型视图'],
+    ['.scene-switch', 'Visualization', '可视化展示'],
   ] as const;
   for (const [selector, en, cn] of labels) {
     const el = document.querySelector<HTMLElement>(selector);

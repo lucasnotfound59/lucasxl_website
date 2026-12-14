@@ -10,14 +10,14 @@ test('system default follows the OS and dark persists',async({page})=>{
   await page.getByRole('button',{name:'Use dark theme'}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content','#141719');
-  await expect(page.locator('#gearset')).toBeVisible();
+  await expect(page.locator('#network')).toBeVisible();
   await expect(page.locator('#gearset')).toHaveAttribute('data-renderer',/webgl|static/);
   await expect(page.getByRole('button',{name:'Use light theme'})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme-mode','dark');
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-  await expect(page.locator('#gearset')).toBeVisible();
+  await expect(page.locator('#network')).toBeVisible();
 });
 
 test('system mode follows OS changes without reload',async({page})=>{
@@ -27,7 +27,7 @@ test('system mode follows OS changes without reload',async({page})=>{
 
   await page.emulateMedia({colorScheme:'dark'});
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-  await expect(page.locator('#gearset')).toBeVisible();
+  await expect(page.locator('#network')).toBeVisible();
 
   await page.emulateMedia({colorScheme:'light'});
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
@@ -53,6 +53,9 @@ test('reduced motion keeps the gearset still until the visitor starts it',async(
   await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
   await page.goto('/');
   await page.getByRole('button',{name:'Use dark theme'}).click();
+  await expect(page.locator('#network')).toBeVisible();
+  await expect(page.locator('#network')).toHaveAttribute('data-running','false');
+  await page.getByRole('button',{name:'Gears',exact:true}).click();
   await expect(page.locator('#gearset')).toBeVisible();
   await expect(page.locator('#gearset')).toHaveAttribute('data-settled','true');
 

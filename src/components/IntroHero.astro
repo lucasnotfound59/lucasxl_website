@@ -1,6 +1,6 @@
 ---
 import {profile,contact} from '../data/profile';
-import Gearset from './Gearset.astro';
+import ModelViewer from './ModelViewer.astro';
 ---
 <section class="hero" id="overview" aria-labelledby="name">
   <div id="welcome" class="grid-surface" aria-hidden="true"></div>
@@ -20,6 +20,6 @@ import Gearset from './Gearset.astro';
         {contact.github && <a class="github" href={contact.github} target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#git"/></svg>GitHub<svg class="icon out" aria-hidden="true"><use href="#external"/></svg></a>}
       </div>
     </div>
-    <Gearset />
+    <ModelViewer />
   </div>
 </section>

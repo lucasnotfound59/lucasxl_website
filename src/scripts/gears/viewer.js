@@ -171,7 +171,7 @@ export function setupViewer() {
     const text = labels.querySelectorAll('g')
     const anchors = kit.anchors()
     const texts = [
-      [0.035, 0.134],
+      [0.035, 0.198],
       [0.968, 0.914],
     ]
     text.forEach((tag, i) => {

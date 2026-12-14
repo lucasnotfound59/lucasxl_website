@@ -1,0 +1,33 @@
+import {expect,test} from '@playwright/test';
+
+test('a running network is the default and gears are one click away',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  const network=page.locator('#network');
+  const gears=page.locator('#gearset');
+  await expect(network).toHaveAttribute('data-running','true');
+  await expect(gears).toBeHidden();
+  const initial=await network.getAttribute('data-input');
+  await expect(network).not.toHaveAttribute('data-input',initial!,{timeout:10000});
+  await network.getByRole('button',{name:'Pause'}).click();
+  await expect(network).toHaveAttribute('data-running','false');
+  const scores=await network.locator('[data-score]').allTextContents();
+  expect(scores.length).toBe(3);
+  expect(Math.abs(scores.reduce((sum,v)=>sum+Number.parseFloat(v),0)-100)).toBeLessThan(.2);
+  await network.getByRole('button',{name:'Next input'}).click();
+  expect(await network.locator('[data-score]').allTextContents()).not.toEqual(scores);
+  await page.locator('[data-scene=gears]').click();
+  await expect(network).toBeHidden();
+  await expect(gears).toBeVisible();
+  await gears.locator('button[data-mode=explode]').click();
+  await expect(gears).toHaveAttribute('data-mode','explode');
+  await page.getByRole('button',{name:'中',exact:true}).click();
+  await page.getByRole('button',{name:'神经网络',exact:true}).click();
+  await expect(network).toBeVisible();
+  await expect(network.getByRole('button',{name:'下组输入'})).toBeVisible();
+  await page.getByRole('button',{name:'齿轮',exact:true}).click();
+  await expect(gears).toHaveAttribute('data-mode','explode');
+  await page.reload();
+  await expect(network).toBeVisible();
+  await expect(gears).toBeHidden();
+});

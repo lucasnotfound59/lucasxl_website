@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {getPortfolioEntries} from '../lib/content';
 import {formatPeriod} from '../lib/portfolio';
+import {highlightFor} from '../data/featured';
 import {profile} from '../data/profile';
 import {ui} from '../i18n/ui';
 const entries=(await getPortfolioEntries()).reverse();
@@ -21,7 +22,7 @@ const groups=[
     </p>
     {groups.map(group=><section>
       <h2><span data-lang="en">{group.en}</span><span data-lang="zh" hidden>{group.zh}</span></h2>
-      {entries.filter(entry=>entry.meta.kind===group.kind).map(entry=><article>
+      {entries.filter(entry=>entry.meta.kind===group.kind).map(entry=><article data-featured={highlightFor(entry.meta)}>
         <div class="mono" data-lang-group>
           <span data-lang="en">{formatPeriod(entry.meta,'en')}</span>
           <span data-lang="zh" hidden>{formatPeriod(entry.meta,'zh')}</span>

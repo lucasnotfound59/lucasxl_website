@@ -9,6 +9,7 @@ test('homepage uses technical illustrations in both languages, with no personal 
     await expect(page.locator('#about .about-copy p:first-child')).toContainText(
       language==='EN'?'How much can a robot learn':'机器人能学会多少'
     );
+    await expect(page.locator('#network [data-neuron]')).toHaveCount(19);
     const poster=page.locator('#gearset [data-view=solid]');
     await expect.poll(()=>poster.evaluate(image=>(image as HTMLImageElement).naturalWidth)).toBeGreaterThan(1000);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

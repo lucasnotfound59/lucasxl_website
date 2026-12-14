@@ -1,0 +1,38 @@
+---
+import '../styles/network.css';
+import Gearset from './Gearset.astro';
+import NeuralNetwork from './NeuralNetwork.astro';
+---
+<div class="model-viewer" data-showing="network">
+  <div class="scene-switch" role="group" aria-label="Visualization">
+    <button type="button" data-scene="network" aria-controls="network" aria-pressed="true">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6m14-12-7 6 7 6"/>{[[5,6],[5,18],[12,12],[19,6],[19,18]].map(([x,y])=><circle cx={x} cy={y} r="2.2" fill="currentColor"/>)}</svg>
+      <span data-lang="en">Network</span><span data-lang="zh" hidden>神经网络</span>
+    </button>
+    <button type="button" data-scene="gears" aria-controls="gearset" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/>{Array.from({length:8},(_,i)=><path transform={'rotate('+i*45+' 12 12)'} d="M12 2v2.4" stroke-width="3"/>)}</svg>
+      <span data-lang="en">Gears</span><span data-lang="zh" hidden>齿轮</span>
+    </button>
+  </div>
+  <NeuralNetwork />
+  <Gearset />
+</div>
+<script>
+  import {initNetwork} from '../scripts/network.js';
+  const viewer=document.querySelector<HTMLElement>('.model-viewer')!;
+  const network=document.querySelector<HTMLElement>('#network')!;
+  const gears=document.querySelector<HTMLElement>('#gearset')!;
+  const toggle=initNetwork(network);
+  const buttons=viewer.querySelectorAll<HTMLButtonElement>('[data-scene]');
+  for(const button of buttons){
+    button.addEventListener('click',()=>{
+      const showNetwork=button.dataset.scene==='network';
+      if(showNetwork)gears.querySelector<HTMLButtonElement>('.motion[data-running=true]')?.click();
+      viewer.dataset.showing=button.dataset.scene;
+      network.inert=!showNetwork;
+      gears.inert=showNetwork;
+      toggle(showNetwork);
+      for(const choice of buttons)choice.setAttribute('aria-pressed',String(choice===button));
+    });
+  }
+</script>
