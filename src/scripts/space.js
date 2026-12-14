@@ -14,7 +14,7 @@ function randomSource(seed) {
   }
 }
 
-export function growGraph(seed, origin, scale, portrait, first) {
+export function growGraph(seed, origin, scale, portrait, first, compact = false) {
   const rand = randomSource(seed)
   const nodes = [],
     edges = [],
@@ -44,7 +44,7 @@ export function growGraph(seed, origin, scale, portrait, first) {
     b.neighbors.push(a)
   }
   const root = vertex(0, 0, 0, 0, 3.9, true)
-  const count = first ? 14 : 6
+  const count = first ? (compact ? 9 : 12) : 6
   for (let i = 0; i < count; i++) {
     const a = i * 2.39996 + seed * 0.009
     const radius = Math.sqrt((i + 0.3) / count)
@@ -56,7 +56,7 @@ export function growGraph(seed, origin, scale, portrait, first) {
     const center = vertex(x, y, z, color, 2.1 + rand() * 1.5, true)
     centers.push(center)
     wire(center, root, true)
-    const countHere = first ? 95 + Math.floor(rand() * 40) : 48
+    const countHere = first ? (compact ? 39 : 69) + Math.floor(rand() * 14) : compact ? 19 : 28
     const members = [center]
     for (let j = 0; j < countHere; j++) {
       const dx = bell() * 66,
@@ -72,17 +72,24 @@ export function growGraph(seed, origin, scale, portrait, first) {
       members.push(v)
     }
     // Prefer short local axons, with a few links between neighboring clusters.
-    for (const v of members) {
-      let neighbors = []
-      for (const u of members) {
+    for (const [i, v] of members.entries()) {
+      const neighbors = []
+      let nearestParent = null,
+        parentDistance = Infinity
+      for (const [j, u] of members.entries()) {
         if (u === v) continue
         const d = (u.x - v.x) ** 2 + (u.y - v.y) ** 2 + (u.z - v.z) ** 2
-        if (neighbors.length >= 5 && d >= neighbors[4].d) continue
+        if (j < i && d < parentDistance) {
+          nearestParent = u
+          parentDistance = d
+        }
+        if (neighbors.length >= 3 && d >= neighbors[2].d) continue
         const k = neighbors.findIndex((item) => item.d > d)
         if (k < 0) neighbors.push({ u, d })
         else neighbors.splice(k, 0, { u, d })
-        if (neighbors.length > 5) neighbors.length = 5
+        if (neighbors.length > 3) neighbors.length = 3
       }
+      if (nearestParent) wire(v, nearestParent)
       for (const { u } of neighbors) wire(v, u)
     }
     for (const other of centers.slice(0, -1)) {
@@ -94,7 +101,7 @@ export function growGraph(seed, origin, scale, portrait, first) {
         }
       }
     }
-    const filaments = first ? 4 : 2
+    const filaments = first ? 2 : 1
     for (let j = 0; j < filaments; j++) {
       let prev = root
       for (let k = 1; k <= 8; k++) {
@@ -114,7 +121,8 @@ export function growGraph(seed, origin, scale, portrait, first) {
       wire(prev, center)
     }
   }
-  return { nodes, edges, root, origin, scale, age: 0 }
+  const strokes = Array.from({ length: night.length * 3 }, () => [])
+  return { nodes, edges, root, origin: { x: origin.x, y: origin.y, z: origin.z }, scale, age: 0, strokes }
 }
 
 function sprite(color, light = false) {
@@ -156,8 +164,8 @@ export function createSpace(onClose) {
     palette = light ? day : night
     sprites = palette.map((color) => sprite(color, light))
   }
-  updatePalette()
   window.addEventListener('portfolio:themechange', () => {
+    if (region.hidden) return
     updatePalette()
     wake()
   })
@@ -190,7 +198,7 @@ export function createSpace(onClose) {
   function resize() {
     width = stage.clientWidth
     height = stage.clientHeight
-    const dpr = Math.min(1.75, devicePixelRatio || 1)
+    const dpr = Math.min(1.5, devicePixelRatio || 1)
     canvas.width = Math.round(width * dpr)
     canvas.height = Math.round(height * dpr)
     focal = Math.min(Math.max(width, height) * 0.75, Math.min(width, height) * (height > width ? 1.51 : 1.28))
@@ -234,7 +242,7 @@ export function createSpace(onClose) {
     wake()
   }
   function resetAll() {
-    groups = [growGraph(seed, { x: 0, y: 0, z: 0 }, 1, height > width, true)]
+    groups = [growGraph(seed, { x: 0, y: 0, z: 0 }, 1, height > width, true, width < 500)]
     yaw = pitch = clock = keyboardIndex = 0
     distance = 295
     center = [0, 0, 0]
@@ -242,11 +250,19 @@ export function createSpace(onClose) {
     targetGroup()
   }
   function branch(v) {
-    if (!v || !v.k) return
+    // Enter may activate the selected hub before its first paint.
+    if (!v) return
     const scale = Math.max(0.17, groups.at(-1).scale * 0.63)
-    const g = growGraph(seed + groups.length * 421 + Math.round(v.sx + v.sy), v, scale, height > width, false)
+    const g = growGraph(
+      seed + groups.length * 421 + Math.round(v.sx + v.sy),
+      v,
+      scale,
+      height > width,
+      false,
+      width < 500,
+    )
     if (reduced.matches) g.age = 2
-    if (groups.length > 8) groups.splice(1, 1)
+    if (groups.length >= 5) groups.splice(1, 1)
     groups.push(g)
     targetGroup()
   }
@@ -269,7 +285,12 @@ export function createSpace(onClose) {
   function render(now) {
     frame = 0
     if (region.hidden || document.hidden || !onScreen) return
-    const dt = last ? Math.min(0.052, (now - last) / 1000) : 0.016
+    // Limit passive drawing. While orbiting, process every animation frame.
+    if (playing && !pointers.size && last && now - last < (width < 500 ? 40 : 32)) {
+      wake()
+      return
+    }
+    const dt = last ? Math.min(0.08, (now - last) / 1000) : 0.016
     last = now
     if (playing) {
       clock += dt
@@ -296,7 +317,7 @@ export function createSpace(onClose) {
       const newest = g === groups.at(-1)
       if (g.age < 1.35) busy = true
       const { origin: o } = g
-      const intensity = (newest ? 1 : 0.24) * (width < 500 ? 0.75 : 0.9)
+      const intensity = (newest ? 1 : 0.25) * (width < 500 ? 0.89 : 1)
       for (const v of g.nodes) {
         const t = smooth(clamp((g.age - v.delay) / 0.72, 0, 1))
         const dx = o.x + (v.x - o.x) * t - center[0],
@@ -316,16 +337,16 @@ export function createSpace(onClose) {
         if (v.hub && v.inView)
           glow(v.color, v.sx, v.sy, Math.min(175, k * g.scale * 38), intensity * 0.07 * v.light)
       }
-      ctx.lineWidth = 0.84
+      // Group segments by hue and depth to avoid a separate stroke for every connection.
+      ctx.lineWidth = 0.97
+      for (const bucket of g.strokes) bucket.length = 0
       for (const e of g.edges) {
         const { a, b } = e
         if (!a.k || !b.k || (!a.inView && !b.inView)) continue
         const strength = Math.min(a.light, b.light)
-        ctx.globalAlpha = (e.bridge ? 0.105 : 0.26) * strength * intensity
-        ctx.strokeStyle = palette[a.color]
-        ctx.beginPath()
-        segment(a, b)
-        ctx.stroke()
+        if (strength < 0.06) continue
+        const band = e.bridge || strength < 0.42 ? 0 : strength < 0.73 ? 1 : 2
+        g.strokes[3 * a.color + band].push(e)
         if (e.flow < 0.038 || (e.bridge && e.flow < 0.26)) {
           const fraction = (clock * e.speed + e.flow * 7) % 1
           const px = a.sx + (b.sx - a.sx) * fraction
@@ -333,9 +354,17 @@ export function createSpace(onClose) {
           glow(e.bridge ? 0 : a.color, px, py, 9 * strength + 5, intensity * 0.9 * strength)
         }
       }
+      for (const [idx, bucket] of g.strokes.entries()) {
+        if (!bucket.length) continue
+        ctx.globalAlpha = [0.092, 0.175, 0.29][idx % 3] * intensity
+        ctx.strokeStyle = palette[Math.floor(idx / 3)]
+        ctx.beginPath()
+        for (const edge of bucket) segment(edge.a, edge.b)
+        ctx.stroke()
+      }
       for (const v of g.nodes) {
         if (!v.inView) continue
-        const radius = clamp(v.size * v.k * g.scale * 0.56, 0.64, 9)
+        const radius = clamp(v.size * v.k * g.scale * 0.66, 0.72, 9)
         glow(
           v.color,
           v.sx,
@@ -524,12 +553,18 @@ export function createSpace(onClose) {
       seed = 1001 + layer * 47 + cell * 131
       region.dataset.origin = id
       playing = !reduced.matches
+      if (!sprites.length || light !== (document.documentElement.dataset.theme !== 'dark')) updatePalette()
       region.hidden = false
+      onScreen = true
       const rect = stage.getBoundingClientRect()
       startX = clamp((x - rect.left) / rect.width, 0, 1)
       startY = clamp((y - rect.top) / rect.height, 0, 1)
       resize()
       resetAll()
+      if (reduced.matches) {
+        cancelAnimationFrame(frame)
+        render(performance.now())
+      }
       stage.focus({ preventScroll: true })
     },
   }

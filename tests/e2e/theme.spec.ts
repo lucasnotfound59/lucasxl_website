@@ -11,6 +11,8 @@ test('system default follows the OS and dark persists',async({page})=>{
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content','#141719');
   await expect(page.locator('#network')).toBeVisible();
+  await expect(page.locator('#gearset')).not.toHaveAttribute('data-renderer',/webgl|static/);
+  await page.locator('[data-scene=gears]').click();
   await expect(page.locator('#gearset')).toHaveAttribute('data-renderer',/webgl|static/);
   await expect(page.getByRole('button',{name:'Use light theme'})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme-mode','dark');

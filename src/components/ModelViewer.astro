@@ -23,6 +23,21 @@ import NeuralNetwork from './NeuralNetwork.astro';
   const network=document.querySelector<HTMLElement>('#network')!;
   const gears=document.querySelector<HTMLElement>('#gearset')!;
   const toggle=initNetwork(network);
+  // The poster is immediately visible. Only load the renderer on the first Gears click.
+  let loading=false;
+  async function startGears(){
+    if(loading||gears.dataset.renderer)return;
+    loading=true;
+    try{
+      const {setupViewer}=await import('../scripts/gears/viewer.js');
+      setupViewer();
+    }catch(error){
+      console.warn('Showing the still gear illustration because the viewer could not start.',error);
+      gears.querySelector<HTMLElement>('.view-actions')!.hidden=true;
+    }finally{
+      loading=false;
+    }
+  }
   const buttons=viewer.querySelectorAll<HTMLButtonElement>('[data-scene]');
   for(const button of buttons){
     button.addEventListener('click',()=>{
@@ -32,6 +47,7 @@ import NeuralNetwork from './NeuralNetwork.astro';
       network.inert=!showNetwork;
       gears.inert=showNetwork;
       toggle(showNetwork);
+      if(!showNetwork)void startGears();
       for(const choice of buttons)choice.setAttribute('aria-pressed',String(choice===button));
     });
   }

@@ -224,13 +224,18 @@ export function initNetwork(panel) {
     sample()
   }
   function draw() {
+    if (open) return
     for (let l = 0; l < 3; l++) {
       const phase = Math.min(1, Math.max(0, ((elapsed / duration) * 3.65 - l) / 1.26))
       panel.style.setProperty('--pulse-' + l, (14 - 125 * phase).toFixed(2))
     }
   }
   function tick(now) {
-    if (previous) elapsed += Math.min(100, now - previous)
+    if (previous && now - previous < (open ? 100 : 32)) {
+      frame = requestAnimationFrame(tick)
+      return
+    }
+    if (previous) elapsed += Math.min(150, now - previous)
     previous = now
     if (elapsed >= (step === greeting.length ? 2500 : duration)) {
       if (!drag) advance()
