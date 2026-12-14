@@ -1,10 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import {getPortfolioEntries} from '../lib/content';
+import {formatPeriod} from '../lib/portfolio';
+import {profile} from '../data/profile';
+import {ui} from '../i18n/ui';
+const entries=(await getPortfolioEntries()).reverse();
+const groups=[
+  {kind:'experience',en:'Experience',zh:'经历'},
+  {kind:'project',en:'Projects',zh:'项目'}
+];
 ---
-
-<BaseLayout title="Resume | Lucas Xin" description="Resume for Lucas Xin.">
-  <h1 class="page-title" data-lang-group>
-    <span data-lang="en">Resume</span>
-    <span data-lang="zh" hidden>简历</span>
-  </h1>
+<BaseLayout title={ui.en.resume+' | '+profile.en.name} description={profile.en.introduction}>
+  <section class="page-section resume">
+    <h1 class="page-title" data-lang-group>
+      <span data-lang="en">{ui.en.resume}</span><span data-lang="zh" hidden>{ui.zh.resume}</span>
+    </h1>
+    <p class="page-lead">{profile.en.name}</p>
+    <p data-lang-group>
+      <span data-lang="en">{profile.en.introduction}</span><span data-lang="zh" hidden>{profile.zh.introduction}</span>
+    </p>
+    {groups.map(group=><section>
+      <h2><span data-lang="en">{group.en}</span><span data-lang="zh" hidden>{group.zh}</span></h2>
+      {entries.filter(entry=>entry.meta.kind===group.kind).map(entry=><article>
+        <div class="mono" data-lang-group>
+          <span data-lang="en">{formatPeriod(entry.meta,'en')}</span>
+          <span data-lang="zh" hidden>{formatPeriod(entry.meta,'zh')}</span>
+        </div>
+        <h3><a href={entry.route} data-lang-group>
+          <span data-lang="en">{entry.en.data.title}</span>
+          <span data-lang="zh" hidden>{entry.zh?.data.title??entry.en.data.title}</span>
+        </a></h3>
+        <p data-lang-group>
+          <span data-lang="en">{entry.en.data.summary}</span>
+          <span data-lang="zh" hidden>{entry.zh?.data.summary??entry.en.data.summary}</span>
+        </p>
+      </article>)}
+    </section>)}
+  </section>
 </BaseLayout>

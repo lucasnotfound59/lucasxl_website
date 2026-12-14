@@ -43,13 +43,22 @@ export function initLanguage(root:Document=document):void {
   if(!view){
     return;
   }
-  const initial=resolveLanguage(view.localStorage.getItem(storageKey));
+  let initial:Language;
+  try{
+    initial=resolveLanguage(view.localStorage.getItem(storageKey));
+  }catch{
+    initial='en';
+  }
   applyLanguage(initial,root);
   root.querySelectorAll<HTMLButtonElement>('[data-language-choice]').forEach(button=>{
     button.addEventListener('click',()=>{
       const language=resolveLanguage(button.dataset.languageChoice??null);
-      view.localStorage.setItem(storageKey,language);
       applyLanguage(language,root);
+      try{
+        view.localStorage.setItem(storageKey,language);
+      }catch{
+        root.documentElement.dataset.languageScope='page';
+      }
     });
   });
 }

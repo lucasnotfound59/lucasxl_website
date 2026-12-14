@@ -1,47 +1,35 @@
 ---
 import type {PortfolioEntry} from '../lib/content';
-import {ui} from '../i18n/ui';
+import {highlightFor} from '../data/featured';
 import {formatPeriod} from '../lib/portfolio';
 
-type Props={
-  entry:PortfolioEntry;
-};
-
+type Props={entry:PortfolioEntry};
 const {entry}=Astro.props;
+const {meta}=entry;
 const en=entry.en.data;
-const zh=entry.zh?.data??entry.en.data;
-const viewLabel=entry.meta.kind==='project'
-  ?{en:ui.en.viewProject,zh:ui.zh.viewProject}
-  :{en:ui.en.viewExperience,zh:ui.zh.viewExperience};
+const zh=entry.zh?.data??en;
+const period={...meta,startDate:meta.startDate?.slice(0,7),endDate:meta.endDate?.slice(0,7)};
+const types={
+  research:{en:'Research',zh:'研究'},
+  engineering:{en:'Engineering',zh:'工程'},
+  experience:{en:'Experience',zh:'经历'}
+};
+const label=types[meta.template];
 ---
-
-<a href={entry.route} class="timeline-entry" data-timeline-entry>
-  <div class="timeline-entry__cover" data-lang-group>
-    <img data-lang="en" src={entry.meta.cover} alt={en.coverAlt} loading="lazy" />
-    <img data-lang="zh" src={entry.meta.cover} alt={zh.coverAlt} loading="lazy" hidden />
-  </div>
-  <div class="timeline-entry__meta">
-    <p class="timeline-entry__period" data-lang-group>
-      <span data-lang="en">{formatPeriod(entry.meta,'en')}</span>
-      <span data-lang="zh" hidden>{formatPeriod(entry.meta,'zh')}</span>
-    </p>
-    <p class="timeline-entry__category" data-lang-group>
-      <span data-lang="en">{entry.meta.category}</span>
-    </p>
-  </div>
+<a href={entry.route} class="row" data-timeline-entry data-preview
+   data-entry={meta.slug} data-entry-type={meta.template} data-featured={highlightFor(meta)}
+   data-month={period.startDate} data-summary-en={en.summary} data-summary-zh={zh.summary}>
+  <span class="mono" data-lang-group>
+    <span data-lang="en">{formatPeriod(period,'en')}</span>
+    <span data-lang="zh" hidden>{formatPeriod(period,'zh')}</span>
+  </span>
   <h4 data-lang-group>
     <span data-lang="en">{en.title}</span>
     <span data-lang="zh" hidden>{zh.title}</span>
   </h4>
-  <p class="timeline-entry__summary" data-lang-group>
-    <span data-lang="en">{en.summary}</span>
-    <span data-lang="zh" hidden>{zh.summary}</span>
-  </p>
-  <span class="timeline-entry__action">
-    <span data-lang-group>
-      <span data-lang="en">{viewLabel.en}</span>
-      <span data-lang="zh" hidden>{viewLabel.zh}</span>
-    </span>
-    <span class="timeline-entry__arrow" aria-hidden="true">→</span>
-  </span>
+  <small data-lang-group>
+    <span data-lang="en">{label.en}</span>
+    <span data-lang="zh" hidden>{label.zh}</span>
+  </small>
+  <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
 </a>

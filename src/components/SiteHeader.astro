@@ -1,29 +1,42 @@
 ---
 import {profile} from '../data/profile';
-import {ui} from '../i18n/ui';
 import LanguageSwitch from './LanguageSwitch.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
+const home=Astro.url.pathname==='/';
 ---
-
-<header class="site-header">
-  <div class="site-header__inner">
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a class="site-nav__brand" href="/">
-        <span class="site-nav__brand-mark" aria-hidden="true">✳</span>
-        <span data-lang-group><span data-lang="en">{profile.en.name}</span><span data-lang="zh" hidden>{profile.zh.name}</span></span>
-      </a>
-      <div class="site-nav__links">
-        <a href="/#welcome"><span data-lang-group><span data-lang="en">{ui.en.home}</span><span data-lang="zh" hidden>{ui.zh.home}</span></span></a>
-        <a href="/#about"><span data-lang-group><span data-lang="en">{ui.en.about}</span><span data-lang="zh" hidden>{ui.zh.about}</span></span></a>
-        <a href="/#timeline"><span data-lang-group><span data-lang="en">{ui.en.timeline}</span><span data-lang="zh" hidden>{ui.zh.timeline}</span></span></a>
-        <a href="/resume"><span data-lang-group><span data-lang="en">{ui.en.resume}</span><span data-lang="zh" hidden>{ui.zh.resume}</span></span></a>
-        <a href="/#contact"><span data-lang-group><span data-lang="en">{ui.en.contact}</span><span data-lang="zh" hidden>{ui.zh.contact}</span></span></a>
+<a class="skip skip-link" href="#main-content"><span data-lang="en">Skip to content</span><span data-lang="zh" hidden>跳至正文</span></a>
+<header class="site-head">
+  <div class="wrap bar">
+    <div class="identity">
+      <a href="/" class="wordmark" aria-label={profile.en.name}><svg viewBox="0 0 74 36" aria-hidden="true"><use href="#logo"/></svg></a>
+      <div class="clock" hidden>
+        <svg viewBox="-18 -18 36 36" aria-hidden="true">
+          <circle class="clock-face" r="15.9"/>
+          <circle class="clock-marks" r="13.9" pathLength="60" stroke-dasharray=".9 4.1"/>
+          <path class="hour" d="M0 0V-7"/>
+          <path class="minute" d="M0 0V-10.5"/>
+          <path class="second" d="M0 3V-12.5"/>
+          <circle class="pivot" r="1.8"/>
+        </svg>
+        <div><time></time><span>UTC+8</span></div>
       </div>
-      <div class="site-nav__controls">
-        <LanguageSwitch />
-        <ThemeSwitch />
-      </div>
+    </div>
+    <nav class="main-nav site-nav__links" aria-label="Portfolio" id="main-nav">
+      <a href="/#overview" aria-current={home?'location':undefined}><span data-lang="en">Overview</span><span data-lang="zh" hidden>首页</span></a>
+      <a href="/#work"><span data-lang="en">Projects</span><span data-lang="zh" hidden>项目</span></a>
+      <a href="/#timeline"><span data-lang="en">Timeline</span><span data-lang="zh" hidden>时间线</span></a>
+      <a href="/#about"><span data-lang="en">About</span><span data-lang="zh" hidden>关于我</span></a>
     </nav>
+    <div class="utilities">
+      <LanguageSwitch />
+      <ThemeSwitch />
+      <a href="/#contact" class="contact-link"><span data-lang="en">Contact</span><span data-lang="zh" hidden>联系</span><svg class="icon"><use href="#external"/></svg></a>
+      <button class="hamburger" aria-expanded="false" aria-label="Menu" aria-controls="main-nav"><i></i><i></i></button>
+    </div>
   </div>
 </header>
+
+<script>
+  import {initHeader} from '../scripts/header';
+  initHeader();
+</script>

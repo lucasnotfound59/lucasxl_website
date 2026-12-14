@@ -1,6 +1,9 @@
 ---
 import EntryNavigation from '../components/EntryNavigation.astro';
 import MediaFigure from '../components/MediaFigure.astro';
+import {profile} from '../data/profile';
+import {highlightFor} from '../data/featured';
+import {art} from '../lib/drawings.js';
 import {ui} from '../i18n/ui';
 import {formatPeriod} from '../lib/portfolio';
 import type {PortfolioEntry} from '../lib/content';
@@ -18,36 +21,42 @@ type Props={
 };
 
 const {entry,previous,next,articleClass,articleType}=Astro.props;
+const diagram=entry.meta.kind==='project'?art(entry.meta.slug):'';
+const showCover=!diagram&&!['/images/default-cover.svg','/images/ewc-continual-learning.svg'].includes(entry.meta.cover);
 const en=entry.en.data;
 const zh=entry.zh?.data??entry.en.data;
 ---
 
-<BaseLayout title={`${en.title} | Lucas Xin`} description={en.summary}>
-  <article class={articleClass}>
-    <header class="entry-header">
+<BaseLayout title={`${en.title} | ${profile.en.name}`} description={en.summary}>
+  <article class:list={['entry',articleClass]}>
+    <header class="entry-header" data-featured={highlightFor(entry.meta)}>
+      <a class="text-link entry-return" href="/#timeline">
+        <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+        <span data-lang="en">{ui.en.backToTimeline}</span><span data-lang="zh" hidden>{ui.zh.backToTimeline}</span>
+      </a>
       <p class="entry-type" data-lang-group>
         <span data-lang="en">{articleType.en}</span>
         <span data-lang="zh" hidden>{articleType.zh}</span>
+      </p>
+      <p class="entry-period" data-lang-group>
+        <span data-lang="en">{formatPeriod(entry.meta,'en')}</span>
+        <span data-lang="zh" hidden>{formatPeriod(entry.meta,'zh')}</span>
       </p>
       <h1 data-lang-group>
         <span data-lang="en">{en.title}</span>
         <span data-lang="zh" hidden>{zh.title}</span>
       </h1>
-      <p class="entry-period" data-lang-group>
-        <span data-lang="en">{formatPeriod(entry.meta,'en')}</span>
-        <span data-lang="zh" hidden>{formatPeriod(entry.meta,'zh')}</span>
-      </p>
       <p class="entry-summary" data-lang-group>
         <span data-lang="en">{en.summary}</span>
         <span data-lang="zh" hidden>{zh.summary}</span>
       </p>
     </header>
 
-    <MediaFigure
+    {showCover ? <MediaFigure
       src={entry.meta.cover}
       enAlt={en.coverAlt}
       zhAlt={zh.coverAlt}
-    />
+    /> : diagram && <div class="entry-art" data-featured={highlightFor(entry.meta)}><Fragment set:html={diagram}/></div>}
 
     <div class="entry-content" data-lang-group>
       <div data-lang="en">

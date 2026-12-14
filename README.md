@@ -20,18 +20,13 @@ npm run test:e2e
 
 `npm run build` also runs content validation and Astro type checks. Browser tests cover desktop and mobile projects, including accessibility checks.
 
-## Colour theme
+## Homepage and preferences
 
-The site follows `prefers-color-scheme` by default and offers **System / Light / Dark** in the header. The choice is stored in `localStorage` under `lucasxl-theme` and resolved before first paint, so a stored dark preference does not flash the light theme.
+The homepage uses the same published collections as the article routes. It starts with all entries visible, newest first. Server-rendered links work without JavaScript. With JavaScript, visitors can preview entries, jump to their starting months and filter by type. Selected project copy and the six highlighted routes are in `src/data/featured.ts`.
 
-- Light mode is the original paper-and-ink Riso design and is unchanged.
-- Dark mode is the approved **C 星空** design: near-black blue paper, lower-luminance text, dimmed content images, and a low-contrast starfield canvas with slow drift, twinkle, pointer parallax, and rare shooting stars.
-- `prefers-reduced-motion: reduce` renders the starfield statically; the animation also pauses when the tab is hidden.
-- Hover gently brightens nearby stars and reveals short constellation lines. Moving the pointer displaces stars with a soft spring response; leaving restores them. Touch contact supports the same effect while preserving native scrolling, and release/cancellation fades it out.
-- High-contrast colour is reserved for body text, links, focus, and interaction feedback; decorative borders, chips, timeline marks, and the footer emboss stay low contrast.
-- The `theme-color` meta is `#F3EEE3` in light and `#060811` in dark.
+The interactive planetary gear study lives in `src/scripts/gears/`. Drag or use the arrow keys to orbit. Space starts and pauses motion, and Home resets the view. The model stays still until started. Three local WebP views serve browsers without WebGL 2. The drawings illustrate mechanisms and research questions. They do not report experimental measurements.
 
-Theme behaviour lives in `src/scripts/theme.ts`, the starfield in `src/scripts/stars.ts`, and both palettes in `src/styles/global.css`.
+The site follows `prefers-color-scheme` initially. The header switches light and dark mode. The System theme control in the footer restores automatic switching. Theme and language use the existing browser storage keys. Reduced motion turns off smooth scrolling, animated jumps and the moving highlight effect. The two fonts and 3D library are served with the site, with notices in `public/third-party-licenses.txt`.
 
 ## Author content
 
@@ -95,9 +90,7 @@ Create a Pages application through **Workers & Pages → Create application → 
 
 After the first successful deployment, Cloudflare provides a `pages.dev` URL for structural review. Pushes or pull requests on non-production branches should create preview deployments. `main` is production and each push to it triggers the Pages deployment for `lucasxl.com`.
 
-## Production release and future-content gate
-
-The blank portfolio shell is approved for production at `lucasxl.com` now. The current custom-domain state is `lucasxl.com` bound with active HTTPS/TLS. `www.lucasxl.com` is not configured yet; it can be added later under Cloudflare **Custom domains** and redirected to the apex domain.
+## Production release
 
 Before each release, run the complete local release gate:
 
@@ -109,10 +102,4 @@ npm run build
 npm run test:e2e
 ```
 
-Biography copy, project and experience entries, the public email address, and the public GitHub URL remain gated until they have been verified and approved for publication. For a future content release:
-
-1. Replace the draft author examples with verified project and experience directories, and mark only approved entries as `published`.
-2. Add verified English and Chinese profile content.
-3. Configure the approved public email and GitHub values.
-4. Rerun the complete local release gate above before pushing the approved content to `main`.
-5. If `www.lucasxl.com` is added, redirect it to canonical `lucasxl.com` and verify HTTPS/TLS before announcing that hostname.
+Only publish approved material. Keep draft examples out of the public routes and check both languages after deploying.

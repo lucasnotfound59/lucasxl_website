@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Geometric mark">
-  <rect width="64" height="64" rx="12" fill="#111827"/>
-  <path d="M16 16h32v32H16z" fill="#f9fafb"/>
-  <path d="M24 24h16v16H24z" fill="#111827"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 64">
+  <rect width="74" height="64" rx="10" fill="#16191b"/>
+  <g transform="translate(7 17) scale(.81)">
+    <path fill="#f5f6f4" d="M10 1H21L13 26H30L43 17 33 1H46L52 11 64 1H74L56 18 67 35H54L47 24 35 35H0Z"/>
+    <path fill="#ff5717" d="M24 1H31L27 13H20Z"/>
+  </g>
 </svg>

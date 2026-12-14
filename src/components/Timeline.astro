@@ -1,38 +1,77 @@
 ---
-import {getTimelineGroups} from '../lib/content';
+import type {getTimelineGroups} from '../lib/content';
 import {ui} from '../i18n/ui';
 import TimelineEntry from './TimelineEntry.astro';
 
-const groups=await getTimelineGroups();
-let eventIndex=0;
+type Props={groups:Awaited<ReturnType<typeof getTimelineGroups>>};
+const {groups}=Astro.props;
+const templates = new Set(groups.flatMap(group => group.entries.map(item => item.template)));
+const filters = [
+  {value: 'all', en: 'All', zh: '全部'},
+  {value: 'research', en: 'Research', zh: '研究'},
+  {value: 'engineering', en: 'Engineering', zh: '工程'},
+  {value: 'experience', en: 'Experiences', zh: '经历'}
+] as const;
+const count=groups.reduce((total,group)=>total+group.entries.length,0);
 ---
-
-<section id="timeline" class="timeline-section" aria-labelledby="timeline-heading">
-  <h2 id="timeline-heading" class="timeline-heading" data-lang-group>
-    <span data-lang="en">{ui.en.timeline}</span>
-    <span data-lang="zh" hidden>{ui.zh.timeline}</span>
-  </h2>
-  <p class="timeline-intro" data-lang-group>
-    <span data-lang="en">Projects, experiments, and things I am learning along the way.</span>
-    <span data-lang="zh" hidden>记录一路上的项目、实验与学习探索。</span>
-  </p>
-  <div class="timeline-rail">
-  <p class="timeline-start">2023</p>
-  {groups.map(group=>(
-    <section class="timeline-year" aria-labelledby={`timeline-year-${group.year}`}>
-      <h3 id={`timeline-year-${group.year}`} class="timeline-year__label" data-lang-group>
-        <span data-lang="en">{group.year??'Dates to confirm'}</span>
-        <span data-lang="zh" hidden>{group.year??'日期待确认'}</span>
-      </h3>
-      <div class="timeline-year__entries">
-        {group.entries.map(item=>(
-          <div class:list={['timeline-event',{'timeline-event--right':eventIndex++%2===1}]}>
-            <TimelineEntry entry={item.entry} />
-          </div>
+<section id="timeline" class="content wrap" aria-labelledby="timeline-heading">
+  <div class="section-heading">
+    <h2 id="timeline-heading" data-lang-group>
+      <i class="signal" aria-hidden="true"></i>
+      <span data-lang="en">{ui.en.timeline}</span>
+      <span data-lang="zh" hidden>{ui.zh.timeline}</span>
+    </h2>
+    {templates.size>1&&(
+      <fieldset class="filters timeline-filters" hidden>
+        <legend class="visually-hidden" data-lang-group>
+          <span data-lang="en">Filter timeline by entry type</span>
+          <span data-lang="zh" hidden>按条目类型筛选时间线</span>
+        </legend>
+        {filters.filter(filter=>filter.value==='all'||templates.has(filter.value)).map(filter=>(
+          <button type="button" value={filter.value} aria-pressed={filter.value==='all'} aria-controls="timeline-results" data-lang-group>
+            <span data-lang="en">{filter.en}</span>
+            <span data-lang="zh" hidden>{filter.zh}</span>
+          </button>
         ))}
-      </div>
-    </section>
-  ))}
-  <p class="timeline-end" data-lang-group><span data-lang="en">More to come</span><span data-lang="zh" hidden>继续探索</span></p>
+      </fieldset>
+    )}
   </div>
+  <div class="time-scale" role="group" aria-label="Jump to a starting month" hidden>
+    <div class="date-control">
+      <button class="earlier" aria-label="Earlier month with entries"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+      <time class="month-readout"></time>
+      <button class="later" aria-label="Later month with entries"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="scale-track"></div>
+  </div>
+
+  <div class="records" id="timeline-results" aria-live="polite">
+    {groups.map(group=>(
+      <section class="timeline-year" aria-labelledby={`timeline-year-${group.year}`}>
+        <h3 id={`timeline-year-${group.year}`} class="visually-hidden" data-lang-group>
+          <span data-lang="en">{group.year??'Dates to confirm'}</span>
+          <span data-lang="zh" hidden>{group.year??'日期待确认'}</span>
+        </h3>
+        {group.entries.map(item=><TimelineEntry entry={item.entry}/>)}
+      </section>
+    ))}
+  </div>
+  {count>5 && <button class="more" type="button" aria-expanded="true" aria-controls="timeline-results" hidden>
+    <span data-lang="en">Show fewer</span><span data-lang="zh" hidden>收起</span>
+  </button>}
 </section>
+
+<dialog id="details" aria-labelledby="detail-title">
+  <button type="button" class="close" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  <div class="detail">
+    <div class="mono"></div>
+    <h2 id="detail-title"></h2>
+    <p></p>
+    <a class="primary"><span data-lang="en">Read full entry</span><span data-lang="zh" hidden>阅读详情</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</dialog>
+
+<script>
+  import {initTimeline} from '../scripts/timeline.js';
+  initTimeline();
+</script>

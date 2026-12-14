@@ -1,14 +1,18 @@
 ---
 import AboutPreview from '../components/AboutPreview.astro';
-import ContactPreview from '../components/ContactPreview.astro';
 import IntroHero from '../components/IntroHero.astro';
+import SelectedProjects from '../components/SelectedProjects.astro';
 import Timeline from '../components/Timeline.astro';
+import {profile} from '../data/profile';
+import {getTimelineGroups} from '../lib/content';
 import BaseLayout from '../layouts/BaseLayout.astro';
----
 
-<BaseLayout title="Lucas Xin" description="Personal portfolio of Lucas Xin.">
+const groups=await getTimelineGroups();
+const entries=groups.flatMap(group=>group.entries.map(item=>item.entry));
+---
+<BaseLayout title={profile.en.name+' — Robotics & AI'} description={profile.en.introduction}>
   <IntroHero />
+  <SelectedProjects entries={entries} />
+  <Timeline groups={groups} />
   <AboutPreview />
-  <Timeline />
-  <ContactPreview />
 </BaseLayout>

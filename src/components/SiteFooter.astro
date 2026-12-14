@@ -1,14 +1,23 @@
 ---
 import {profile} from '../data/profile';
+import {ui} from '../i18n/ui';
+import ContactPreview from './ContactPreview.astro';
+import ContactLinks from './ContactLinks.astro';
 const year=new Date().getFullYear();
+const isContact=Astro.url.pathname==='/contact';
 ---
-
-<footer class="site-footer">
-  <div class="site-footer__inner">
-    <div>
-      <div class="site-footer__name" aria-hidden="true">{profile.en.name}</div>
-      <p class="site-footer__legal">{profile.en.name} © {year}</p>
+<footer class="site-footer" id="contact">
+  <div class="wrap">
+    {!isContact && <ContactPreview />}
+    <div class="footer-links">
+      <span>© {year} {profile.en.name}</span>
+      {!isContact && <ContactLinks compact />}
+      <a href="/resume"><span data-lang="en">{ui.en.resume}</span><span data-lang="zh" hidden>{ui.zh.resume}</span></a>
+      <button class="system-theme" data-theme-choice="system" aria-pressed="true" aria-label="Use system colour theme" type="button">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+        <span data-lang="en">System theme</span><span data-lang="zh" hidden>跟随系统</span>
+      </button>
+      <a href="#top"><span data-lang="en">Back to top</span><span data-lang="zh" hidden>返回顶部</span><svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
-    <a href="#top"><span data-lang-group><span data-lang="en">Back to top</span><span data-lang="zh" hidden>返回顶部</span></span></a>
   </div>
 </footer>

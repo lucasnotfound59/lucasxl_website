@@ -61,8 +61,8 @@ export async function getPortfolioEntries():Promise<PortfolioEntry[]> {
 
 export async function getTimelineGroups() {
   const entries=await getPortfolioEntries();
-  return groupEntriesByYear(entries.map(entry=>({
-    ...entry.meta,
-    entry
-  })));
+  const groups=groupEntriesByYear(entries.map(entry=>({...entry.meta,entry})));
+  // Newest starts lead the homepage. Full articles retain chronological navigation.
+  return groups.sort((a,b)=>(b.year??0)-(a.year??0))
+    .map(group=>({...group,entries:group.entries.reverse()}));
 }

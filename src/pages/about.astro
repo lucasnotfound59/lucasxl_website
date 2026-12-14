@@ -1,17 +1,24 @@
 ---
 import {profile} from '../data/profile';
+import {ui} from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-
-<BaseLayout title="About | Lucas Xin" description="About Lucas Xin.">
+<BaseLayout title={ui.en.about+' | '+profile.en.name} description={profile.en.introduction}>
   <section class="page-section" aria-labelledby="about-heading">
     <h1 id="about-heading" class="page-title" data-lang-group>
-      <span data-lang="en">About</span>
-      <span data-lang="zh" hidden>关于</span>
+      <span data-lang="en">About me</span><span data-lang="zh" hidden>关于我</span>
     </h1>
-    {profile.en.about.map((paragraph,index)=><div data-lang-group>
-      <p data-lang="en">{paragraph}</p>
-      {profile.zh.about[index]&&<p data-lang="zh" hidden>{profile.zh.about[index]}</p>}
-    </div>)}
+    <p class="page-lead" data-lang-group>
+      <span data-lang="en">{profile.en.introduction}</span>
+      <span data-lang="zh" hidden>{profile.zh.introduction}</span>
+    </p>
+    {profile.en.about.map((paragraph,index)=><p data-lang-group>
+      <span data-lang="en">{paragraph}</span>
+      {profile.zh.about[index]&&<span data-lang="zh" hidden>{profile.zh.about[index]}</span>}
+    </p>)}
+    <nav class="page-actions" aria-label="Related pages">
+      <a class="primary" href="/#work"><span data-lang="en">View projects</span><span data-lang="zh" hidden>查看项目</span><svg class="icon"><use href="#arrow"/></svg></a>
+      <a class="text-link" href="/resume"><span data-lang="en">{ui.en.resume}</span><span data-lang="zh" hidden>{ui.zh.resume}</span><svg class="icon"><use href="#external"/></svg></a>
+    </nav>
   </section>
 </BaseLayout>

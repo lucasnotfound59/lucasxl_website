@@ -1,0 +1,40 @@
+<figure class="gearset" id="gearset" data-mode="solid" data-home="true">
+  <div class="stage" role="group" aria-label="Planetary gears. Drag or use arrow keys to rotate. Space starts or pauses motion. Home resets the view.">
+    <div class="guide" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="fallback" aria-hidden="true">
+      <img src="/images/gears/solid.webp" alt="" data-view="solid" width="1422" height="1080" fetchpriority="high" />
+      <img data-src="/images/gears/line.webp" alt="" data-view="line" width="1422" height="1080" hidden />
+      <img data-src="/images/gears/explode.webp" alt="" data-view="explode" width="1422" height="1080" hidden />
+    </div>
+    <svg class="annotations" aria-hidden="true">
+      <g><path/><circle r="4.4"/><text data-label="ring">RING GEAR</text></g>
+      <g><path/><circle r="4.4"/><text data-label="sun">SUN GEAR</text></g>
+    </svg>
+    <svg viewBox="0 0 64 64" class="axes" aria-hidden="true"><g><path/><text>X</text></g><g><path/><text>Y</text></g><g><path/><text>Z</text></g><circle cx="32" cy="32" r="2"/></svg>
+    <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+    <div class="drag-note" aria-hidden="true"><svg class="icon"><use href="#orbit"/></svg><span data-lang="en">Drag to rotate</span><span data-lang="zh" hidden>拖动旋转</span></div>
+  </div>
+  <figcaption>
+    <div class="caption mono">
+      <div><span data-lang="en">Planetary gears</span><span data-lang="zh" hidden>行星齿轮组</span></div>
+      <div><span data-lang="en">4:1 motion study</span><span data-lang="zh" hidden>4:1 传动演示</span></div>
+    </div>
+    <button type="button" class="motion" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#run"/></svg>
+      <span data-lang="en">Run</span><span data-lang="zh" hidden>运行</span>
+    </button>
+    <div class="view-actions" hidden>
+      <div class="switch" role="group" aria-label="Model display">
+        <button data-mode="solid" aria-pressed="true"><svg class="icon"><use href="#cube"/></svg><span data-lang="en">Solid</span><span data-lang="zh" hidden>实体</span></button>
+        <button data-mode="line" aria-pressed="false"><svg class="icon"><use href="#wire"/></svg><span data-lang="en">Wireframe</span><span data-lang="zh" hidden>线框</span></button>
+        <button data-mode="explode" aria-pressed="false"><svg class="icon"><use href="#layers"/></svg><span data-lang="en">Exploded</span><span data-lang="zh" hidden>分解</span></button>
+      </div>
+      <button class="reset" aria-label="Reset view" title="Reset view"><svg class="icon"><use href="#restore"/></svg></button>
+    </div>
+  </figcaption>
+</figure>
+<script>
+  import { setupViewer } from '../scripts/gears/viewer.js';
+  setupViewer();
+</script>

@@ -1,22 +1,12 @@
 ---
 import {ui} from '../i18n/ui';
-import ContactLinks from './ContactLinks.astro';
 ---
-
-<section id="contact" class="home-preview page-section" aria-labelledby="contact-preview-heading">
-  <h2 id="contact-preview-heading" class="page-title" data-lang-group>
-    <span data-lang="en">{ui.en.contact}</span>
-    <span data-lang="zh" hidden>{ui.zh.contact}</span>
+<div class="contact-preview">
+  <h2 class="mono" data-lang-group><i class="slashes" aria-hidden="true"></i>
+    <span data-lang="en">{ui.en.contact}</span><span data-lang="zh" hidden>{ui.zh.contact}</span>
   </h2>
-  <p class="home-preview__copy" data-lang-group>
-    <span data-lang="en">{ui.en.contactInvitation}</span>
-    <span data-lang="zh" hidden>{ui.zh.contactInvitation}</span>
-  </p>
-  <ContactLinks />
-  <a class="btn btn--primary" href="/contact">
-    <span data-lang-group>
-      <span data-lang="en">{ui.en.contactMe}</span>
-      <span data-lang="zh" hidden>{ui.zh.contactMe}</span>
-    </span>
+  <a href="/contact" class="mail">
+    <span data-lang="en">Get in touch</span><span data-lang="zh" hidden>联系我</span>
+    <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
   </a>
-</section>
+</div>

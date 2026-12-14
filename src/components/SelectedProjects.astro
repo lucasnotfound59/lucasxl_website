@@ -1,0 +1,51 @@
+---
+import type {PortfolioEntry} from '../lib/content';
+import {selectedProjects,highlightFor} from '../data/featured';
+import {art} from '../lib/drawings.js';
+
+type Props={entries:PortfolioEntry[]};
+const projects=Astro.props.entries.filter(entry=>entry.meta.kind==='project');
+const picks=selectedProjects.flatMap(project=>{
+  const entry=projects.find(item=>item.meta.slug===project.id);
+  return entry?[{project,entry}]:[];
+});
+---
+<section id="work" class="content wrap" aria-labelledby="work-title">
+  <div class="section-heading">
+    <h2 id="work-title"><i class="signal" aria-hidden="true"></i><span data-lang="en">Selected projects</span><span data-lang="zh" hidden>精选项目</span></h2>
+    <a class="text-link" href="#timeline"><span data-lang="en">Full timeline</span><span data-lang="zh" hidden>完整时间线</span><svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+  <div class="projects">
+    {picks.map(({entry,project})=>(
+      <a href={entry.route} class="project" data-preview data-featured={highlightFor(entry.meta)}>
+        <Fragment set:html={art(project.id)} />
+        <span class="mono" data-lang-group>
+          <span data-lang="en">{project.label[0]}</span>
+          <span data-lang="zh" hidden>{project.label[1]}</span>
+        </span>
+        <h3 class="project-name" data-lang-group>
+          <span data-lang="en">{project.title[0]}</span>
+          <span data-lang="zh" hidden>{project.title[1]}</span>
+          <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+        </h3>
+        <p class="project-copy" data-lang-group>
+          <span data-lang="en">{project.text[0]}</span>
+          <span data-lang="zh" hidden>{project.text[1]}</span>
+        </p>
+      </a>
+    ))}
+    {picks.length===0&&projects.slice(0,3).map(entry=>(
+      <a href={entry.route} class="project" data-preview>
+        <h3 class="project-name" data-lang-group>
+          <span data-lang="en">{entry.en.data.title}</span>
+          <span data-lang="zh" hidden>{entry.zh?.data.title??entry.en.data.title}</span>
+          <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+        </h3>
+        <p class="project-copy" data-lang-group>
+          <span data-lang="en">{entry.en.data.summary}</span>
+          <span data-lang="zh" hidden>{entry.zh?.data.summary??entry.en.data.summary}</span>
+        </p>
+      </a>
+    ))}
+  </div>
+</section>

@@ -1,35 +1,17 @@
 ---
 import {profile} from '../data/profile';
 import {ui} from '../i18n/ui';
-
-const englishPreview=profile.en.about[0]?.trim()??'';
-const chinesePreview=profile.zh.about[0]?.trim()||englishPreview;
-const hasAboutPreview=englishPreview.length>0;
 ---
-
-<section id="about" class="home-preview page-section" aria-labelledby="about-preview-heading">
-  <div class="about-preview__layout">
-  <div class="about-preview__text">
-  <h2 id="about-preview-heading" class="page-title" data-lang-group>
-    <span data-lang="en">{ui.en.about}</span>
-    <span data-lang="zh" hidden>{ui.zh.about}</span>
-  </h2>
-  {hasAboutPreview&&(
-    <p class="home-preview__copy" data-about-preview-copy data-lang-group>
-      <span data-lang="en">{englishPreview}</span>
-      <span data-lang="zh" hidden>{chinesePreview}</span>
-    </p>
-  )}
-  <a class="btn" href="/about">
-    <span data-lang-group>
-      <span data-lang="en">{ui.en.readMore}</span>
-      <span data-lang="zh" hidden>{ui.zh.readMore}</span>
-    </span>
-  </a>
-  </div>
-  <figure class="about-preview__sunset">
-    <img src="/images/photos/about-sunset.webp" width="1350" height="1800" alt="a nice sunset at BNDS" loading="lazy" decoding="async" />
-    <figcaption>a nice sunset at BNDS</figcaption>
-  </figure>
+<section id="about" class="content wrap" aria-labelledby="about-title">
+  <h2 id="about-title"><i class="signal" aria-hidden="true"></i><span data-lang="en">About me</span><span data-lang="zh" hidden>关于我</span></h2>
+  <div class="about-copy">
+    {profile.en.about.map((paragraph,index)=><p data-lang-group>
+      <span data-lang="en">{paragraph}</span>
+      {profile.zh.about[index]&&<span data-lang="zh" hidden>{profile.zh.about[index]}</span>}
+    </p>)}
+    <a class="text-link" href="/about">
+      <span data-lang="en">{ui.en.readMore}</span><span data-lang="zh" hidden>{ui.zh.readMore}</span>
+      <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+    </a>
   </div>
 </section>
