@@ -238,7 +238,7 @@ html:lang(zh) .main-nav {white-space:nowrap}
   .motion {height:38px}
   .switch button {gap:5px;padding:9px 7px;min-height:34px}
   .reset {height:43px;width:43px}
-  .projects {grid-template-columns:1fr;gap:38px}
+  .projects {grid-template-columns:minmax(0,1fr);gap:38px}
   .project-art {aspect-ratio:1.8}
   .project-art svg {object-fit:contain}
   .project .mono {margin-top:18px}

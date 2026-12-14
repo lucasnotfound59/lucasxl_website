@@ -3,12 +3,14 @@ import {profile} from '../data/profile';
 import {ui} from '../i18n/ui';
 import ContactPreview from './ContactPreview.astro';
 import ContactLinks from './ContactLinks.astro';
+import LabLinks from './LabLinks.astro';
 const year=new Date().getFullYear();
 const isContact=Astro.url.pathname==='/contact';
 ---
 <footer class="site-footer" id="contact">
   <div class="wrap">
     {!isContact && <ContactPreview />}
+    {Astro.url.pathname==='/'&&<LabLinks footer />}
     <div class="footer-links">
       <span>© {year} {profile.en.name}</span>
       {!isContact && <ContactLinks compact />}

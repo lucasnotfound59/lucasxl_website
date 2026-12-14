@@ -2,6 +2,7 @@
 import type {PortfolioEntry} from '../lib/content';
 import {selectedProjects,highlightFor} from '../data/featured';
 import {art} from '../lib/drawings.js';
+import LabLinks from './LabLinks.astro';
 
 type Props={entries:PortfolioEntry[]};
 const projects=Astro.props.entries.filter(entry=>entry.meta.kind==='project');
@@ -48,10 +49,5 @@ const picks=selectedProjects.flatMap(project=>{
       </a>
     ))}
   </div>
-  <div class="work-links">
-    <div class="mono"><i class="slashes" aria-hidden="true"></i><span data-lang="en">Interactive research</span><span data-lang="zh" hidden>互动研究</span></div>
-    <a href="/lab"><span data-lang="en">Steer with a delay</span><span data-lang="zh" hidden>体验控制延迟</span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
-    <a href="/lab/confidence"><span data-lang="en">Test your confidence</span><span data-lang="zh" hidden>测试你的信心</span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
-    <a href="/failures"><span data-lang="en">Failure archive</span><span data-lang="zh" hidden>失败档案</span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
-  </div>
+  <LabLinks />
 </section>

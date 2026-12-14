@@ -1,0 +1,72 @@
+---
+import B from './Bilingual.astro';
+import CaseDrawing from './CaseDrawing.astro';
+
+type Props={footer?:boolean};
+const {footer=false}=Astro.props;
+const titleId=footer?'footer-lab-title':'work-lab-title';
+const links=[
+  {
+    href:'/lab', icon:'delay',
+    title:{en:'Control delay',zh:'控制延迟实验'},
+    action:{en:'Steer with a delay',zh:'体验控制延迟'},
+  },
+  {
+    href:'/lab/confidence', icon:'rank',
+    title:{en:'Confidence calibration',zh:'信心校准实验'},
+    action:{en:'Test your confidence',zh:'测试你的信心'},
+  },
+  {
+    href:'/failures', icon:'version',
+    title:{en:'Failure archive',zh:'失败档案'},
+  },
+] as const;
+---
+<nav id={footer?'lab-links':undefined} class={footer?'footer-lab':'work-links'} aria-labelledby={titleId}>
+  <span id={titleId} class={footer?'visually-hidden':'mono'}>
+    {!footer&&<i class="slashes" aria-hidden="true"></i>}
+    {footer
+      ? <B en="Experiments and failure archive" zh="互动实验与失败档案"/>
+      : <B en="Interactive research" zh="互动研究"/>}
+  </span>
+  {links.map(link=>(
+    <a href={link.href}>
+      {footer&&<CaseDrawing icon={link.icon}/>}
+      <B {...(!footer&&'action' in link?link.action:link.title)}/>
+      <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .footer-lab {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    border-top:1px solid #ffffff40;
+    --paper:#191c1f;
+  }
+  .footer-lab a {
+    display:flex;
+    align-items:center;
+    gap:clamp(10px,1vw,20px);
+    padding:clamp(20px,2vw,34px) clamp(14px,1.8vw,32px);
+    font:580 clamp(16px,1.45vw,24px)/1.25 var(--sans);
+  }
+  .footer-lab a:first-of-type {padding-left:0}
+  .footer-lab a:last-of-type {padding-right:0}
+  .footer-lab a+a {border-left:1px solid #ffffff40}
+  .footer-lab :global(.case-drawing) {width:clamp(56px,5.6vw,96px);flex:none;color:#f6f6f5}
+  .footer-lab .icon {width:1em;height:1em;margin-left:auto;color:#ff8756}
+  .footer-lab a:is(:hover,:focus-visible) {color:#ff8756}
+  @media(min-width:901px) and (max-width:1100px){
+    .footer-lab {grid-template-columns:1fr 1.24fr 1fr}
+  }
+  @media(max-width:900px){
+    .footer-lab {grid-template-columns:minmax(0,1fr)}
+    .footer-lab a {padding:14px 0;gap:14px;font-size:17px}
+    .footer-lab a+a {border-left:none;border-top:1px solid #ffffff40}
+  }
+  @media(max-width:350px){
+    .footer-lab a {gap:9px;font-size:16px}
+  }
+</style>

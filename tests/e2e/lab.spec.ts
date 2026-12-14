@@ -1,5 +1,26 @@
 import {expect,test} from '@playwright/test';
 
+test('homepage footer links directly to both experiments and the archive',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#lab-links');
+  const shortcuts=page.locator('.site-footer #lab-links');
+  const links=shortcuts.getByRole('link');
+  await expect(shortcuts).toHaveAccessibleName('Experiments and failure archive');
+  await expect(links).toHaveText(['Control delay','Confidence calibration','Failure archive'],{useInnerText:true});
+  await page.locator('[data-language-choice=zh]').click();
+  await expect(shortcuts).toHaveAccessibleName('互动实验与失败档案');
+  await expect(links).toHaveText(['控制延迟实验','信心校准实验','失败档案'],{useInnerText:true});
+  for(const [index,path] of ['/lab','/lab/confidence','/failures'].entries()){
+    const link=links.nth(index);
+    await expect(link).toHaveAttribute('href',path);
+    await link.click();
+    await expect(page).toHaveURL(path);
+    await expect(page.locator('html')).toHaveAttribute('lang','zh-CN');
+    await expect(shortcuts).toHaveCount(0);
+    await page.goBack();
+  }
+});
+
 test('lab navigation, delayed control, reset and language changes',async({page,isMobile})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
