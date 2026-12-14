@@ -3,6 +3,7 @@ import EntryNavigation from '../components/EntryNavigation.astro';
 import MediaFigure from '../components/MediaFigure.astro';
 import {profile} from '../data/profile';
 import {highlightFor} from '../data/featured';
+import {lessons} from '../data/lessons';
 import {art} from '../lib/drawings.js';
 import {ui} from '../i18n/ui';
 import {formatPeriod} from '../lib/portfolio';
@@ -23,6 +24,8 @@ type Props={
 const {entry,previous,next,articleClass,articleType}=Astro.props;
 const diagram=entry.meta.kind==='project'?art(entry.meta.slug):'';
 const showCover=!diagram&&!['/images/default-cover.svg','/images/ewc-continual-learning.svg'].includes(entry.meta.cover);
+const lab=entry.meta.kind==='project'&&entry.meta.slug==='socrates'?'/lab/confidence'
+  :entry.meta.kind==='project'&&entry.meta.slug==='action-chunking-low-data'?'/lab':null;
 const en=entry.en.data;
 const zh=entry.zh?.data??entry.en.data;
 ---
@@ -50,6 +53,11 @@ const zh=entry.zh?.data??entry.en.data;
         <span data-lang="en">{en.summary}</span>
         <span data-lang="zh" hidden>{zh.summary}</span>
       </p>
+      {lab&&<a class="text-link experiment-link" href={lab}>
+        <span data-lang="en">{lab==='/lab'?'Try the delay experiment':'Try the confidence experiment'}</span>
+        <span data-lang="zh" hidden>{lab==='/lab'?'体验控制延迟':'体验信心校准'}</span>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>}
     </header>
 
     {showCover ? <MediaFigure
@@ -87,6 +95,13 @@ const zh=entry.zh?.data??entry.en.data;
       </nav>
     )}
 
+    {entry.meta.kind==='project' && lessons.some(note=>note.slug===entry.meta.slug)&&
+      <a class="text-link archive-return" href={'/failures#'+entry.meta.slug}>
+        <span data-lang="en">What went wrong with this project?</span>
+        <span data-lang="zh" hidden>这个项目里，哪里出了问题？</span>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    }
     <EntryNavigation previous={previous} next={next} />
   </article>
 </BaseLayout>

@@ -94,7 +94,7 @@ export function initHeader() {
   });
   matchMedia('(min-width:761px)').addEventListener('change', () => toggleMenu(false));
 
-  const sections = links.map((link) => document.querySelector(link.hash));
+  const sections = links.map((link) => link.hash?document.querySelector(link.hash):null);
   if (!sections.some(Boolean)) return;
   let current = -1;
   function update() {

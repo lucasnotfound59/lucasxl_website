@@ -1,0 +1,38 @@
+---
+import type {lessons} from '../data/lessons'
+type Props={icon:(typeof lessons)[number]['icon']}
+const {icon}=Astro.props
+---
+<svg viewBox="0 0 116 72" class="case-drawing" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <path d="M6 13V6h7M103 6h7v7M6 59v7h7m90 0h7v-7" opacity=".4"/>
+  {icon==='rank'&&<g>
+    <path d="M17 15v41h82M23 23l48 27 22-12"/>
+    <path stroke="var(--signal)" stroke-width="2.7" d="M23 49l70-31"/>
+    <path d="M49 12v45" stroke-dasharray="2 4"/>
+    <circle cx="49" cy="37.4" r="3.6" fill="var(--paper)"/>
+  </g>}
+  {icon==='delay'&&<g>
+    {[0,1,2].map(n=><g transform={`translate(${n*23+17} ${28-n*6}) rotate(${n*17-17} 18 16)`} opacity={.38+n*.31}>
+      <path d="M0 0h35v10H23v22H12V10H0Z" fill={n===2?'var(--signal)':'var(--paper)'}/>
+    </g>)}
+    <path d="M59 57h30m-6-5 6 5-6 5" stroke="var(--signal)"/>
+  </g>}
+  {icon==='version'&&<g>
+    <path d="M17 47h81M33 47C47 47 47 21 61 21h27"/>
+    <path d="M68 21h20" stroke="var(--signal)" stroke-width="3"/>
+    {[[30,47],[62,47],[62,21],[88,21]].map(([x,y])=><circle cx={x} cy={y} r="5.5" fill={y===21?'var(--signal)':'var(--paper)'}/>)}
+    <path d="M84 39l15 15m0-15L84 54" stroke-width="2.4" stroke="var(--signal)"/>
+  </g>}
+  {icon==='draft'&&<g>
+    <path d="M22 12v48m72-48v48" stroke-dasharray="3 4"/>
+    <path d="M22 18l72 6m-7-6 7 6-8 5M22 34l72 5m-7-6 7 6-8 5"/>
+    <path d="M94 28 22 54m4-8-4 8 9 2" stroke-width="2.6" stroke="var(--signal)"/>
+    <circle cx="22" cy="34" r="3.5" fill="var(--paper)"/>
+  </g>}
+  {icon==='form'&&<g>
+    <path d="M19 15h58v30H41L29 56V45H19Z"/>
+    <path d="M29 25h33M29 34h22"/>
+    <path d="M60 29h37v27h-7v6l-10-6H60Z" fill="var(--signal)"/>
+    <path d="m70 42 6 6 11-12" stroke="#16191b" stroke-width="2.5"/>
+  </g>}
+</svg>

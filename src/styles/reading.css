@@ -129,3 +129,7 @@ html[data-theme=dark] :is(.media-figure,.entry-content) img {filter:brightness(.
 .entry-art[data-featured] .project-art {background:var(--foil) var(--base) 50%/190% 100%}
 .entry-art[data-featured] .project-art svg {background:color-mix(in srgb,var(--paper) 38%,transparent)}
 .entry-navigation__step:hover {text-decoration:underline;text-underline-offset:4px}
+
+.archive-return {margin:40px auto 0;max-width:740px;font-size:17px;font-weight:600;border-top:1px solid var(--line);padding-block:20px}
+.archive-return .icon {color:var(--signal)}
+.archive-return:hover {color:var(--focus)}

@@ -327,3 +327,13 @@ button:focus-visible,a:focus-visible {outline-offset:3px}
   .main-nav a:before {display:none}
   .hamburger,.system-theme {display:none}
 }
+
+.work-links {display:flex;gap:18px clamp(20px,3vw,54px);flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:28px;margin-top:clamp(30px,4vw,70px)}
+.work-links .mono {gap:12px;margin-right:auto}
+.work-links a,.experiment-link {display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:580;padding-block:7px}
+.work-links a:hover,.experiment-link:hover {color:var(--focus)}
+.work-links .icon {width:17px;height:17px}
+.experiment-link {margin-top:20px}
+.experiment-link .icon {color:var(--signal)}
+@media(min-width:761px) and (max-width:980px){.main-nav {gap:16px;left:41%}.main-nav a:before {left:-9px}}
+@media(max-width:800px){.work-links .mono {width:100%}.work-links {gap:10px 23px}.work-links a {font-size:14px}}

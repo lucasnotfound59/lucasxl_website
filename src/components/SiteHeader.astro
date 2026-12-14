@@ -24,6 +24,7 @@ const home=Astro.url.pathname==='/';
     <nav class="main-nav site-nav__links" aria-label="Portfolio" id="main-nav">
       <a href="/#overview" aria-current={home?'location':undefined}><span data-lang="en">Overview</span><span data-lang="zh" hidden>首页</span></a>
       <a href="/#work"><span data-lang="en">Projects</span><span data-lang="zh" hidden>项目</span></a>
+      <a href="/lab" aria-current={(Astro.url.pathname.startsWith('/lab')||Astro.url.pathname.startsWith('/failures'))?'page':undefined}><span data-lang="en">Lab</span><span data-lang="zh" hidden>实验室</span></a>
       <a href="/#timeline"><span data-lang="en">Timeline</span><span data-lang="zh" hidden>时间线</span></a>
       <a href="/#about"><span data-lang="en">About</span><span data-lang="zh" hidden>关于我</span></a>
     </nav>

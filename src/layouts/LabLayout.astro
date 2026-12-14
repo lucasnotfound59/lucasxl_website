@@ -1,0 +1,23 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import B from '../components/Bilingual.astro';
+import {profile} from '../data/profile';
+import '../styles/lab.css';
+
+type Props={current:'delay'|'confidence'|'failures';title:string;description:string};
+const {current,title,description}=Astro.props;
+---
+<BaseLayout title={title+' | '+profile.en.name} description={description}>
+  <div class="lab wrap">
+    <header class="lab-bar">
+      <div class="mono"><i class="slashes" aria-hidden="true"></i>{current==='failures'?<B en="Field notes" zh="项目笔记"/>:<B en="Interactive research" zh="互动研究" />}</div>
+      <nav class="lab-nav" aria-label="Experiments">
+        <a href="/lab" aria-current={current==='delay'?'page':undefined}><B en="Control delay" zh="控制延迟" /></a>
+        <a href="/lab/confidence" aria-current={current==='confidence'?'page':undefined}><B en="Confidence" zh="信心校准" /></a>
+        <a href="/failures" aria-current={current==='failures'?'page':undefined}><B en="Failure archive" zh="失败档案"/></a>
+      </nav>
+    </header>
+    <slot/>
+    {current!=='failures'&&<noscript><p>Enable JavaScript to use the experiments. 请开启 JavaScript 以体验互动实验。</p></noscript>}
+  </div>
+</BaseLayout>

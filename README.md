@@ -30,6 +30,12 @@ The interactive planetary gear study lives in `src/scripts/gears/`. Drag or use 
 
 The site follows `prefers-color-scheme` initially. The header switches light and dark mode. The System theme control in the footer restores automatic switching. Theme and language use the existing browser storage keys. Reduced motion turns off smooth scrolling, animated jumps and the moving highlight effect. The two fonts and 3D library are served with the site, with notices in `public/third-party-licenses.txt`.
 
+## Interactive research and failure archive
+
+The control-delay exercise at `/lab` runs a small deterministic browser simulation. It does not run the research model. The confidence exercise at `/lab/confidence` uses fictional comparison groups and six original practice questions. Trial times and quiz responses live only in page memory.
+
+The bilingual notes in `src/data/lessons.ts` are shown at `/failures` only when the corresponding project is published. Keep example results distinct from study findings and preserve team attribution.
+
 ## Author content
 
 Each entry has its own directory. Keep the directory name, the `slug` in `meta.json`, and the route identifier identical.

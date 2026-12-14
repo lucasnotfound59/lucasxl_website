@@ -1,0 +1,92 @@
+---
+import LabLayout from '../../layouts/LabLayout.astro';
+import B from '../../components/Bilingual.astro';
+import {levels,questions} from '../../scripts/lab/confidence.js';
+---
+<LabLayout current="confidence" title="Confidence and calibration" description="Move one assumption and watch a confidence ranking reverse. Then try a six-question calibration exercise.">
+  <section class="experiment" id="confidence" aria-labelledby="confidence-title">
+    <h1 id="confidence-title"><B en="How sure is “fairly sure”?" zh="“比较确定”是几成把握？"/></h1>
+    <p class="lab-lead"><B en="Two groups each gave ten answers. Every time, both groups said “fairly sure”. A got seven right. B got nine. Which group’s confidence better matches its accuracy?" zh="两组各答了十题，每次都选“比较确定”。A 组答对七题，B 组答对九题。哪一组的信心更符合实际正确率？"/></p>
+    <div class="lab-layout">
+      <div class="instrument">
+        <div class="instrument-bar mono"><B en="Illustrative data" zh="示意数据"/><B en="20 fixed answers" zh="20 个答案保持不变"/></div>
+        <div class="plot-heading"><B en="Absolute gap in percentage points" zh="绝对差距（百分点）"/></div>
+        <svg class="calibration-chart" viewBox="0 0 640 310" aria-hidden="true">
+          {Array.from({length:6},(_,i)=><g>
+            <path d={'M60 '+(260-i*45)+'H598'} class="axis-rule"/>
+            <text x="42" y={266-i*45} text-anchor="end">{i*5}</text>
+          </g>)}
+          {[75,80,85,90,95].map((p,i)=><g>
+            <path d={'M'+(60+i*134.5)+' 35V260'} class="axis-rule" stroke-dasharray="3 5"/>
+            <text x={60+i*134.5} y="294" text-anchor="middle">{p}%</text>
+          </g>)}
+          <path class="series series-a" d="M60 215 L598 35"/>
+          <path class="series series-b" d="M60 125 L463.5 260 L598 215"/>
+          <line class="slider-line" x1="396.25" x2="396.25" y1="24" y2="266"/>
+          <circle class="point-a" cx="396.25" cy="102.5" r="8"/>
+          <circle class="point-b" cx="396.25" cy="237.5" r="8"/>
+        </svg>
+        <div class="compare-labels">
+          <span><i class="swatch-a"></i><B en="Group A" zh="A 组"/><b data-gap="a">17.5</b></span>
+          <span><i class="swatch-b"></i><B en="Group B" zh="B 组"/><b data-gap="b">2.5</b></span>
+        </div>
+      </div>
+      <div class="experiment-controls">
+        <h2><B en="Change the scale" zh="改变评分尺度"/></h2>
+        <p><B en="Move the slider. A smaller gap means the assigned probability is closer to the group’s accuracy." zh="拖动滑块。差距越小，给“比较确定”赋的概率就越接近这一组的实际正确率。"/></p>
+        <label class="range-label" for="mapping"><B en="Fairly sure" zh="比较确定"/><output id="percent">87.5%</output></label>
+        <input type="range" min="75" max="95" value="87.5" step=".5" id="mapping"/>
+        <div class="choices map-presets">
+          {[75,80,87.5,90].map(p=><button value={p} aria-pressed={p===87.5}>{p}%</button>)}
+        </div>
+        <p id="winner" class="trial-status" role="status"></p>
+        <a href="#your-turn" class="text-link"><B en="Try six questions" zh="自己试答六题"/><svg class="icon down"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <aside class="lab-note">
+      <h2><B en="A ranking can flip" zh="排名为什么会翻转？"/></h2>
+      <div>
+        <p><B en="At 75%, A is closer. At 90%, B is closer. Only the meaning assigned to a phrase changed. The two groups in this chart are fictional." zh="把“比较确定”设为 75%，A 组更接近；改成 90%，B 组更接近。改变的只有这句话对应的概率。图中两组均为虚构示例。"/></p>
+        <p><B en="In SOCRATES, all 25 student–model calibration comparisons reversed direction somewhere across 320 mappings. Asking whether someone is more confident on correct answers is a separate question." zh="在 SOCRATES 考察的 320 种映射中，学生与模型的 25 组校准比较都出现过方向翻转。一个人在答对时是否更有信心，则是另一个问题。"/></p>
+        <a class="text-link" href="/projects/socrates"><B en="Read Project SOCRATES" zh="阅读 SOCRATES 研究"/><svg class="icon"><use href="#external"/></svg></a>
+      </div>
+    </aside>
+    <section class="quiz" id="your-turn" aria-labelledby="quiz-title">
+      <h2 id="quiz-title"><B en="Your turn" zh="轮到你了"/></h2>
+      <p><B en="Six new questions. Choose true or false, then rate your confidence. Answers stay in this tab and disappear on reload." zh="六道专为演示设计的新题。先判断对错，再给出信心等级。答案只保留在当前标签页，刷新后清空。"/></p>
+      <div class="quiz-card">
+        <div class="instrument-bar mono"><B en="Confidence check" zh="信心测试"/><span id="progress">01 / 06</span></div>
+        <div id="question-area">
+          <h3 id="question-text" tabindex="-1">{questions[0]!.text[0]}</h3>
+          <div class="choices answer-set" role="group" aria-labelledby="question-text">
+            <button value="true" aria-pressed="false"><B en="True" zh="正确"/></button>
+            <button value="false" aria-pressed="false"><B en="False" zh="错误"/></button>
+          </div>
+          <p id="confidence-prompt"><B en="How sure are you?" zh="你有多确定？"/></p>
+          <div class="choices certainty-set" role="group" aria-labelledby="confidence-prompt">
+            {levels.map(([en,zh],i)=><button value={i} aria-pressed="false" disabled><B en={en!} zh={zh!} /></button>)}
+          </div>
+          <p class="feedback" role="status"></p>
+          <div class="lab-buttons">
+            <button class="primary" id="check-answer" disabled><B en="Check answer" zh="核对答案"/><svg class="icon"><use href="#arrow"/></svg></button>
+            <button class="primary" id="next-question" hidden></button>
+          </div>
+        </div>
+        <div id="quiz-result" hidden>
+          <h3 tabindex="-1" id="result-title"></h3>
+          <p class="score-text"></p>
+          <label class="range-label" for="result-scale"><B en="What if “fairly sure” means…" zh="如果“比较确定”意味着……"/><output></output></label>
+          <input id="result-scale" type="range" min="75" max="95" step=".5" value="87.5"/>
+          <div class="bin-table"></div>
+          <p class="quiz-limit"><B en="The gap is the average absolute difference between accuracy and assigned confidence in each verbal group, weighted by its answer count. Six questions make a demonstration, too few to assess a person’s calibration." zh="按信心标签分组，分别计算正确率与所赋概率之间的绝对差，再按每组题数加权平均。六道题只够演示算法，不足以评估一个人的校准能力。"/></p>
+          <button class="outline-btn" id="again"><svg class="icon"><use href="#restore"/></svg><B en="Try again" zh="再试一次"/></button>
+        </div>
+      </div>
+    </section>
+    <a class="next-experiment" href="/lab"><B en="Try control delay" zh="体验控制延迟"/><svg class="icon"><use href="#arrow"/></svg></a>
+  </section>
+</LabLayout>
+<script>
+  import {setupConfidence} from '../../scripts/lab/quiz.js'
+  setupConfidence()
+</script>

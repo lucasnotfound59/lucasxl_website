@@ -11,7 +11,7 @@ test('header routes visitors through homepage previews',async({page})=>{
   const hrefs=await page.locator('.site-nav__links>a').evaluateAll(links=>
     links.map(link=>link.getAttribute('href'))
   );
-  expect(hrefs).toEqual(['/#overview','/#work','/#timeline','/#about']);
+  expect(hrefs).toEqual(['/#overview','/#work','/lab','/#timeline','/#about']);
   await expect(page.locator('.contact-link')).toHaveAttribute('href','/#contact');
   await expect(page.locator('.footer-links a[href="/resume"]')).toBeVisible();
 });

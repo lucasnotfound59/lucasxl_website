@@ -4,6 +4,9 @@ import {expect,test} from '@playwright/test';
 for(const path of [
   '/',
   '/about',
+  '/lab',
+  '/lab/confidence',
+  '/failures',
   '/resume',
   '/contact',
   '/projects/engineering-entry',

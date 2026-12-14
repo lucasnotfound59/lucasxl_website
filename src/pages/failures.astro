@@ -1,0 +1,72 @@
+---
+import {lessons} from '../data/lessons'
+import {getPortfolioEntries} from '../lib/content'
+import B from '../components/Bilingual.astro'
+import CaseDrawing from '../components/CaseDrawing.astro'
+import LabLayout from '../layouts/LabLayout.astro'
+const projects=await getPortfolioEntries()
+const cases=lessons.flatMap(lesson=>{
+  const entry=projects.find(item=>item.meta.kind==='project'&&item.meta.slug===lesson.slug)
+  return entry?[{lesson,entry}]:[]
+})
+---
+<LabLayout current="failures" title="Failure archive" description="Five engineering and research decisions I changed after a test, a bug or a surprising result.">
+  <section class="archive" aria-labelledby="archive-title">
+    <h1 class="archive-title" id="archive-title"><B en="Failure archive" zh="失败档案"/></h1>
+    <div class="archive-intro">
+      <p class="lab-lead"><B en="A number I chose changed a research result. A late response could wipe out a draft. Here are the mistakes and near misses that changed how I work." zh="给一个词赋的数字，改变了研究的结论。一个晚到的响应，可能清掉新草稿。这里记录了让我改变做法的失误与险些出错的时刻。"/></p>
+      {cases.length>0&&<button id="expand-cases" class="outline-btn" hidden><B en="Expand all" zh="全部展开"/></button>}
+    </div>
+    <div class="case-list">
+      {cases.map(({lesson,entry},index)=>(
+        <details id={lesson.slug} class="case" open={index===0}>
+          <summary>
+            <CaseDrawing icon={lesson.icon}/>
+            <div>
+              <div class="mono">{lesson.project}</div>
+              <h2><B en={lesson.title[0]} zh={lesson.title[1]}/></h2>
+            </div>
+            <svg class="icon disclose" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+          </summary>
+          <div class="case-notes">
+            <div><h3><B en="What went wrong" zh="哪里出了问题"/></h3><p><B en={lesson.observation[0]} zh={lesson.observation[1]}/></p></div>
+            <div><h3><B en="What changed" zh="后来怎么改"/></h3><p><B en={lesson.change[0]} zh={lesson.change[1]}/></p></div>
+            <div><h3><B en="What’s still open" zh="还没解决的事"/></h3><p><B en={lesson.limit[0]} zh={lesson.limit[1]}/></p></div>
+            <div class="case-links">
+              <a href={entry.route}><B en="Read the project" zh="阅读项目"/><svg class="icon"><use href="#external"/></svg></a>
+              {lesson.experiment&&<a href={lesson.experiment}><B en="Try the experiment" zh="亲自试试"/><svg class="icon"><use href="#arrow"/></svg></a>}
+            </div>
+          </div>
+        </details>
+      ))}
+      {cases.length===0&&<a class="text-link" href="/#timeline"><B en="See the timeline" zh="查看时间线"/></a>}
+    </div>
+  </section>
+</LabLayout>
+<script>
+  const control=document.querySelector<HTMLButtonElement>('#expand-cases')
+  const cases=Array.from(document.querySelectorAll<HTMLDetailsElement>('.case'))
+  if(control){
+    const update=()=>{
+      const all=cases.every(item=>item.open)
+      control.querySelector('[data-lang=en]')!.textContent=all?'Collapse all':'Expand all'
+      control.querySelector('[data-lang=zh]')!.textContent=all?'全部收起':'全部展开'
+    }
+    control.addEventListener('click',()=>{
+      const expand=cases.some(item=>!item.open)
+      for(const item of cases)item.open=expand
+      update()
+    })
+    for(const item of cases)item.addEventListener('toggle',update)
+    const goToCase=()=>{
+      const item=cases.find(el=>el.id===location.hash.slice(1))
+      if(!item)return
+      item.open=true
+      requestAnimationFrame(()=>item.scrollIntoView({block:'start',behavior:'instant'}))
+    }
+    control.hidden=false
+    window.addEventListener('hashchange',goToCase)
+    goToCase()
+    update()
+  }
+</script>
