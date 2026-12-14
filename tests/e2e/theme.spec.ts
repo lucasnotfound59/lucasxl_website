@@ -59,14 +59,18 @@ test('reduced motion keeps the gearset still until the visitor starts it',async(
   await expect(page.locator('#gearset')).toBeVisible();
   await expect(page.locator('#gearset')).toHaveAttribute('data-settled','true');
 
-  const first=await page.locator('#gearset canvas').evaluate((element:HTMLCanvasElement)=>element.toDataURL());
+  // Keep full-resolution pixel comparisons in the browser, avoiding repeated large transfers.
+  const canvas=page.locator('#gearset canvas');
+  const initial=await canvas.evaluateHandle((el:HTMLCanvasElement)=>({pixels:el.toDataURL()}));
+  const unchanged=()=>canvas.evaluate((el:HTMLCanvasElement,baseline)=>el.toDataURL()===baseline.pixels,initial);
   await page.waitForTimeout(600);
-  const second=await page.locator('#gearset canvas').evaluate((element:HTMLCanvasElement)=>element.toDataURL());
-  expect(second).toBe(first);
-  await page.getByRole('button',{name:'Run',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
-  await expect.poll(()=>page.locator('#gearset canvas').evaluate((canvas:HTMLCanvasElement,expected:string)=>canvas.toDataURL()!==expected,first)).toBe(true);
-  await page.locator('.reset').click();
-  await expect(page.locator('#gearset')).toHaveAttribute('data-settled','true');
-  expect(await page.locator('#gearset canvas').evaluate((canvas:HTMLCanvasElement,expected:string)=>canvas.toDataURL()===expected,first)).toBe(true);
+  expect(await unchanged()).toBe(true);
+  const gear=page.locator('#gearset');
+  await gear.getByRole('button',{name:'Run',exact:true}).click();
+  await expect(gear.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+  await expect.poll(unchanged).toBe(false);
+  await gear.locator('.reset').click();
+  await expect(gear).toHaveAttribute('data-settled','true');
+  expect(await unchanged()).toBe(true);
+  await initial.dispose();
 });

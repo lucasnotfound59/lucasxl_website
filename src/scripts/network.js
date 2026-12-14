@@ -1,3 +1,5 @@
+import { createSpace } from './space.js'
+
 // Small, hand-set feed-forward example. Each illuminated path is a weighted contribution.
 const layers = [
   [
@@ -64,9 +66,174 @@ export function initNetwork(panel) {
     previous = 0,
     elapsed = 530
   const duration = 3800
+  const diagram = panel.querySelector('.net-diagram')
+  const rails = Array.from(panel.querySelectorAll('[data-rail]'))
+  const points = nodes.map((node) => ({
+    node,
+    id: node.dataset.neuron,
+    x: +node.dataset.x,
+    y: +node.dataset.y,
+  }))
+  const byId = new Map(points.map((p) => [p.id, p]))
+  const graph = lines.map((line) => {
+    const [l, j, k] = line.dataset.edge.split('-').map(Number)
+    return {
+      line,
+      paths: line.querySelectorAll('path'),
+      from: byId.get(l + '-' + j),
+      to: byId.get(l + 1 + '-' + k),
+    }
+  })
+  let custom = null,
+    drag = null,
+    open = false
+  const space = createSpace(() => {
+    open = false
+    sync()
+  })
+  function expand(p) {
+    const rect = p.node.querySelector('.orbit').getBoundingClientRect()
+    open = true
+    sync()
+    space.enter(p.id, rect.left + rect.width / 2, rect.top + rect.height / 2)
+  }
+  function layout() {
+    for (const { node, x, y } of points) node.setAttribute('transform', 'translate(' + x + ' ' + y + ')')
+    for (const { from, to, paths } of graph) {
+      const d = 'M' + from.x + ' ' + from.y + 'L' + to.x + ' ' + to.y
+      paths.forEach((path) => path.setAttribute('d', d))
+    }
+  }
+  function describe() {
+    const zh = document.documentElement.lang === 'zh-CN'
+    for (const { node, id } of points) {
+      const [l, j] = id.split('-').map(Number)
+      const labels = zh
+        ? ['输入', '隐藏层一', '隐藏层二', '输出']
+        : ['Input', 'Hidden layer one', 'Hidden layer two', 'Output']
+      let name = labels[l] + ' ' + (j + 1)
+      if (!l)
+        name += ' · ' + (custom || inputs[index])[j].toFixed(2) + (zh ? '，方向键调节' : ', arrows to adjust')
+      if (l === 3) name += ' · ' + scores[j].textContent
+      node.setAttribute('aria-label', name + (zh ? '，点击展开三维网络' : ', expand in 3D'))
+    }
+    panel.querySelector('.signal-reset').setAttribute('aria-label', zh ? '重置输入' : 'Reset inputs')
+    panel.querySelector('.signal-reset').title = zh ? '重置输入' : 'Reset inputs'
+  }
+  function inputChange(j, num) {
+    if (!custom) custom = [...inputs[index]]
+    custom[j] = Math.round(Math.min(1, Math.max(0, num)) * 100) / 100
+    sample()
+  }
+  function coords(event) {
+    return new DOMPoint(event.clientX, event.clientY).matrixTransform(diagram.getScreenCTM().inverse())
+  }
+  function hover(p) {
+    diagram.classList.toggle('tracing', !!p)
+    for (const { from, to, line } of graph) line.classList.toggle('selected', p === from || p === to)
+  }
+  for (const p of points) {
+    p.node.addEventListener('pointerenter', () => {
+      if (!drag) hover(p)
+    })
+    p.node.addEventListener('pointerleave', () => {
+      if (!drag) hover(null)
+    })
+    p.node.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        if (!event.repeat) expand(p)
+      } else if (p.id.startsWith('0-')) {
+        const j = Number(p.id.slice(2))
+        const value = (custom || inputs[index])[j]
+        const change = {
+          ArrowDown: value - 0.05,
+          ArrowLeft: value - 0.05,
+          ArrowRight: value + 0.05,
+          ArrowUp: value + 0.05,
+          Home: 0,
+          End: 1,
+        }
+        if (event.key in change) {
+          event.preventDefault()
+          inputChange(j, change[event.key])
+        }
+      }
+    })
+    // Keyboard and assistive-technology activation have no pointer sequence.
+    p.node.addEventListener('click', (event) => {
+      if (!event.detail && !open) expand(p)
+    })
+  }
+  diagram.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return
+    const target = event.target.closest('[data-neuron],[data-rail]')
+    if (!target) return
+    const rail = target.dataset.rail
+    const p = byId.get(rail != null ? '0-' + rail : target.dataset.neuron)
+    drag = {
+      p,
+      rail,
+      x: event.clientX,
+      y: event.clientY,
+      id: event.pointerId,
+      at: coords(event),
+      orig: p.x,
+      moved: false,
+    }
+    diagram.setPointerCapture(event.pointerId)
+    if (rail != null) inputChange(+rail, (drag.at.x - 36) / 104)
+  })
+  diagram.addEventListener('pointermove', (event) => {
+    if (!drag || drag.id !== event.pointerId) return
+    const { p, rail, at, orig } = drag
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5 && !drag.moved) return
+    drag.moved = true
+    const pos = coords(event)
+    if (p.id.startsWith('0-')) {
+      inputChange(+p.id.slice(2), ((rail != null ? pos.x : orig + pos.x - at.x) - 36) / 104)
+    } else if (!p.id.startsWith('3-')) {
+      p.x = Math.max(160, Math.min(535, pos.x))
+      p.y = Math.max(55, Math.min(449, pos.y))
+      layout()
+    }
+  })
+  function release(event) {
+    if (!drag || event.pointerId !== drag.id) return
+    const { p, moved, rail } = drag
+    drag = null
+    hover(null)
+    if (!moved && rail == null && event.type === 'pointerup') expand(p)
+    if (moved && !p.id.startsWith('0-')) {
+      p.x = +p.node.dataset.x
+      p.y = +p.node.dataset.y
+      layout()
+    }
+  }
+  diagram.addEventListener('pointerup', release)
+  diagram.addEventListener('pointercancel', release)
+  diagram.addEventListener('lostpointercapture', release)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hover(null)
+  })
+  window.addEventListener('portfolio:languagechange', describe)
+  panel.querySelector('.signal-reset').addEventListener('click', () => {
+    custom = null
+    index = 0
+    elapsed = 530
+    sample()
+    draw()
+  })
   function sample() {
-    const { values, edges } = infer(inputs[index])
-    panel.dataset.input = String(index)
+    const data = custom || inputs[index]
+    const { values, edges } = infer(data)
+    panel.dataset.input = custom ? 'manual' : String(index)
+    rails.forEach((rail, i) => {
+      rail.querySelector('text').textContent = data[i].toFixed(2)
+      rail.querySelector('.track-value').setAttribute('stroke-dasharray', data[i] + ' 1')
+      byId.get('0-' + i).x = 36 + 104 * data[i]
+    })
+    layout()
     const output = values.at(-1)
     for (const el of nodes) {
       const [l, j] = el.dataset.neuron.split('-').map(Number)
@@ -85,6 +252,7 @@ export function initNetwork(panel) {
       el.textContent = (output[i] * 100).toFixed(1) + '%'
       el.classList.toggle('winner', output[i] === Math.max(...output))
     })
+    describe()
   }
   function draw() {
     for (let l = 0; l < 3; l++) {
@@ -97,8 +265,10 @@ export function initNetwork(panel) {
     previous = now
     if (elapsed >= duration) {
       elapsed %= duration
-      index = (index + 1) % inputs.length
-      sample()
+      if (!custom && !drag) {
+        index = (index + 1) % inputs.length
+        sample()
+      }
     }
     draw()
     frame = requestAnimationFrame(tick)
@@ -110,13 +280,14 @@ export function initNetwork(panel) {
     play.querySelector('use').setAttribute('href', running ? '#pause' : '#run')
     play.querySelector('[data-lang=en]').textContent = running ? 'Pause' : 'Run'
     play.querySelector('[data-lang=zh]').textContent = running ? '暂停' : '运行'
-    if (active && running && visible && !document.hidden) frame = requestAnimationFrame(tick)
+    if (!open && active && running && visible && !document.hidden) frame = requestAnimationFrame(tick)
   }
   play.addEventListener('click', () => {
     running = !running
     sync()
   })
   next.addEventListener('click', () => {
+    custom = null
     index = (index + 1) % inputs.length
     elapsed = 530
     sample()

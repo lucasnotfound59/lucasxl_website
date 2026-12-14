@@ -6,8 +6,8 @@
 .scene-switch button:hover,.signal-step:hover {background:var(--wash)}
 .scene-switch [aria-pressed=true],.scene-switch [aria-pressed=true]:hover {color:var(--paper);background:var(--ink)}
 .scene-switch .icon {width:16px;height:16px}
-.network-stage {width:100%;height:clamp(390px,min(42vw,60svh),750px);position:relative;--net-plate:#8b979e;--net-rim:#c6ccd1;--wire:#46545b}
-[data-theme=dark] .network-stage {--net-plate:#82929f;--net-rim:#42505b;--wire:#bccbd4}
+.network-stage {width:100%;height:clamp(390px,min(42vw,60svh),750px);position:relative;--wire:#46545b}
+[data-theme=dark] .network-stage {--wire:#bccbd4}
 .net-diagram {width:100%;height:100%;display:block;overflow:visible}
 .synapse {--power:.42}
 .synapse path {fill:none;stroke-linecap:round}
@@ -55,10 +55,84 @@ html:lang(zh) [data-net-lang=en],html:lang(en) [data-net-lang=zh] {display:none}
   .model-viewer > figure[inert] {position:absolute;inset:0}
 }
 @media(max-width:365px) {
-  .network .motion,.signal-step {padding-inline:8px}
+  .network .motion,.signal-step {padding-inline:7px}
   .signal-step .icon {display:none}
   .network .caption div:first-child {font-size:10px}
 }
 @media (scripting:none) {
   .scene-switch,.signal-run,.signal-step,.flow {display:none!important}
 }
+
+.net-diagram {user-select:none;-webkit-user-select:none}
+.network-stage {isolation:isolate}
+.neuron {cursor:pointer;touch-action:none;outline:none;filter:none}
+.synapse,.network-labels,.score,.lead {pointer-events:none}
+.neuron .core {filter:drop-shadow(0 4px 4px #05162744)}
+.neuron.lit .core {filter:drop-shadow(0 0 6px #ff682b66)}
+.neuron .orbit {fill:var(--paper);stroke:var(--low);stroke-width:1.4}
+.neuron :is(.level,.orbit,.core) {transition:transform .16s;transform-box:fill-box;transform-origin:center}
+.neuron:is(:focus-visible,:hover) .orbit {stroke:var(--signal);stroke-width:3;transform:scale(1.19)}
+.neuron:is(:focus-visible,:hover) .level {transform:scale(1.19) rotate(-90deg)}
+.neuron:is(:focus-visible,:hover) .core {transform:scale(1.13)}
+.output-id {fill:#fff;font:500 15px var(--mono);pointer-events:none}
+.neuron.lit .output-id {fill:#151719}
+.input-rail {cursor:ew-resize;touch-action:none}
+.input-rail .track-base {stroke:var(--line);stroke-width:4}
+.track-value {stroke:var(--signal);stroke-width:4}
+.track-marks {stroke:var(--muted);stroke-width:6;stroke-dasharray:1 9.4}
+.input-rail text {fill:var(--muted);font:500 15px var(--mono)}
+.synapse {transition:opacity .17s}
+.net-diagram.tracing .synapse:not(.selected) {opacity:.11}
+.synapse.selected .trace {stroke-width:2.8;opacity:.92}
+.signal-reset {border:1px solid var(--line);border-radius:6px;width:43px;height:43px;display:grid;place-items:center;flex:none;background:var(--paper)}
+.signal-reset:hover {background:var(--wash)}
+.network-hint {position:absolute;bottom:1.2%;left:3%;display:flex;gap:8px;align-items:center;font:500 11px var(--mono);color:var(--muted);pointer-events:none}
+.network-hint .icon {width:17px;height:17px}
+#neural-space {position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:none;border-radius:0;background:#080b13;color:#f5f9ff;overflow:hidden;animation:none;--signal:#ff6829}
+#neural-space::backdrop {background:#080b13}
+.space-stage,.space-stage canvas {width:100%;height:100%;display:block;outline-offset:-4px;touch-action:none}
+.space-stage {background:radial-gradient(ellipse at 54% 44%,#10243b 0%,#090f1b 49%,#060912 78%);cursor:grab}
+.space-stage:active{cursor:grabbing}
+.space-header,.space-foot {position:absolute;left:0;right:0;display:flex;justify-content:space-between;gap:15px;pointer-events:none;align-items:center;padding:clamp(22px,3.4vw,60px)}
+.space-header {top:0;background:linear-gradient(#060912f7,#060912aa 60%,transparent)}
+.space-header .mono {gap:13px;font-size:14px;letter-spacing:.1em}
+.space-count {color:#b5c5d8;margin-top:9px;font:500 12px var(--mono);letter-spacing:.02em}
+.space-foot {bottom:0;background:linear-gradient(transparent,#060912b8 39%,#060912f2);padding-bottom:max(env(safe-area-inset-bottom),clamp(24px,3.4vw,60px))}
+.space-foot p {font-size:14px;color:#d1dbe7}
+.space-tools {display:flex;gap:9px}
+#neural-space button {display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:auto;white-space:nowrap;height:44px;padding-inline:14px;border:1px solid #546176;border-radius:6px;color:white;background:#101727db;font-size:14px}
+#neural-space .space-close,#neural-space .space-reset {width:44px;padding:0}
+#neural-space .space-previous svg {transform:rotate(180deg)}
+#neural-space button:enabled:hover {background:#253751;border-color:#8a9db9}
+#neural-space button:disabled {opacity:.48;cursor:default}
+#neural-space :focus-visible {outline-color:#ffa16e}
+@media(max-width:1050px){
+ .network-hint {font-size:10px;bottom:0}
+ .signal-reset {width:39px;height:39px}
+ .input-rail text {font-size:19px}
+}
+@media(max-width:760px){
+ .network-hint {left:0;bottom:-6px;font-size:10px;gap:5px}
+ .network-hint .icon {height:13px;width:13px}
+ .network figcaption {margin-top:27px}
+ .signal-reset {width:36px;height:39px}
+ .network .caption div:first-child {font-size:10px}
+ .space-foot {flex-direction:column;align-items:start;padding:18px 18px max(22px,env(safe-area-inset-bottom))}
+ .space-foot p {font-size:12px}
+ .space-header {padding:20px}
+ .space-header .mono {font-size:12px}
+ .space-count {font-size:11px}
+ .space-tools {width:100%}
+ .space-tools button:not(.space-reset) {flex:1}
+}
+@media(max-width:400px) {
+ .network .signal-step .icon {display:none}
+ .network .motion,.network .signal-step {padding-inline:7px}
+ .network .motion {min-width:0}
+}
+@media(max-width:350px){
+ .signal-run svg {display:none}
+ .network .caption {font-size:9px}
+ .network .caption div:first-child{font-size:9px}
+}
+@media(scripting:none) {.signal-reset,.network-hint {display:none}}
