@@ -1,71 +1,23 @@
 import { createSpace } from './space.js'
-
-// Small, hand-set feed-forward example. Each illuminated path is a weighted contribution.
-const layers = [
-  [
-    [1.4, -0.8, 0.5, 0.1],
-    [-0.7, 1.3, 0.1, 0.6],
-    [0.5, 0.2, 1.5, -0.9],
-    [0.2, 0.3, -0.65, 1.6],
-    [0.85, 0.9, -0.55, -0.7],
-    [-0.8, -0.5, 1.1, 1.15],
-  ],
-  [
-    [1.3, -0.6, 0.5, -0.2, 0.8, -0.4],
-    [-0.4, 1.2, -0.5, 0.5, 0.7, 0.2],
-    [0.6, -0.2, 1.3, -0.8, -0.5, 0.55],
-    [-0.3, 0.7, -0.6, 1.35, -0.2, 0.3],
-    [0.75, 0.3, -0.1, 0.4, 1.2, -0.6],
-    [-0.4, -0.25, 0.6, 0.7, -0.35, 1.25],
-  ],
-  [
-    [1.3, -0.6, 0.4, -0.8, 0.8, -0.4],
-    [-0.45, 1, 0.15, 1, -0.4, -0.6],
-    [-0.65, -0.3, 0.75, -0.3, 0.1, 1.35],
-  ],
-]
-export const inputs = [
-  [0.95, 0.22, 0.72, 0.18],
-  [0.16, 0.94, 0.25, 0.78],
-  [0.08, 0.15, 0.85, 0.97],
-  [0.9, 0.71, 0.14, 0.2],
-  [0.3, 0.42, 0.12, 0.95],
-  [0.46, 0.14, 0.99, 0.62],
-]
-export const widths = [inputs[0].length, ...layers.map((layer) => layer.length)]
-export function infer(input) {
-  const values = [input],
-    edges = []
-  for (const [i, layer] of layers.entries()) {
-    const connections = layer.map((weights) => weights.map((weight, j) => values[i][j] * weight))
-    const scores = connections.map((row) => row.reduce((a, b) => a + b, 0))
-    const exps = scores.map((x) => Math.exp(x - Math.max(...scores)))
-    const total = exps.reduce((a, b) => a + b, 0)
-    values.push(
-      i === layers.length - 1
-        ? exps.map((v) => v / total)
-        : scores.map((x) => Math.max(0, Math.tanh(x - 0.38))),
-    )
-    edges.push(connections)
-  }
-  return { values, edges }
-}
+import { characterFrame, defaults, glyph, hex, greeting } from './greeting.js'
 
 export function initNetwork(panel) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const play = panel.querySelector('.signal-run')
   const nodes = Array.from(panel.querySelectorAll('[data-neuron]'))
   const lines = Array.from(panel.querySelectorAll('[data-edge]'))
-  const scores = Array.from(panel.querySelectorAll('[data-score]'))
+  const bytes = Array.from(panel.querySelectorAll('[data-byte]'))
   const next = panel.querySelector('.signal-step')
-  let index = 0,
+  let step = reduced.matches ? greeting.length : 0,
     active = true,
     visible = true,
     running = !reduced.matches
   let frame = 0,
     previous = 0,
-    elapsed = 530
-  const duration = 3800
+    elapsed = 240
+  const duration = 680
+  const outputText = panel.querySelector('.generated')
+  const tokens = panel.querySelectorAll('.output-id')
   const diagram = panel.querySelector('.net-diagram')
   const rails = Array.from(panel.querySelectorAll('[data-rail]'))
   const points = nodes.map((node) => ({
@@ -89,13 +41,21 @@ export function initNetwork(panel) {
     open = false
   const space = createSpace(() => {
     open = false
+    diagram.removeAttribute('inert')
+    for (const { node } of points) node.setAttribute('aria-expanded', 'false')
     sync()
   })
   function expand(p) {
     const rect = p.node.querySelector('.orbit').getBoundingClientRect()
+    if (open && p.node.getAttribute('aria-expanded') === 'true') {
+      space.close()
+      return
+    }
     open = true
+    for (const { node } of points) node.setAttribute('aria-expanded', String(node === p.node))
     sync()
     space.enter(p.id, rect.left + rect.width / 2, rect.top + rect.height / 2)
+    diagram.setAttribute('inert', '')
   }
   function layout() {
     for (const { node, x, y } of points) node.setAttribute('transform', 'translate(' + x + ' ' + y + ')')
@@ -113,15 +73,15 @@ export function initNetwork(panel) {
         : ['Input', 'Hidden layer one', 'Hidden layer two', 'Output']
       let name = labels[l] + ' ' + (j + 1)
       if (!l)
-        name += ' · ' + (custom || inputs[index])[j].toFixed(2) + (zh ? '，方向键调节' : ', arrows to adjust')
-      if (l === 3) name += ' · ' + scores[j].textContent
+        name += ' · ' + (custom || defaults)[j].toFixed(2) + (zh ? '，方向键调节' : ', arrows to adjust')
+      if (l === 3) name += ' · ' + tokens[j].textContent + ' ' + bytes[j].textContent
       node.setAttribute('aria-label', name + (zh ? '，点击展开三维网络' : ', expand in 3D'))
     }
     panel.querySelector('.signal-reset').setAttribute('aria-label', zh ? '重置输入' : 'Reset inputs')
     panel.querySelector('.signal-reset').title = zh ? '重置输入' : 'Reset inputs'
   }
   function inputChange(j, num) {
-    if (!custom) custom = [...inputs[index]]
+    if (!custom) custom = [...defaults]
     custom[j] = Math.round(Math.min(1, Math.max(0, num)) * 100) / 100
     sample()
   }
@@ -145,7 +105,7 @@ export function initNetwork(panel) {
         if (!event.repeat) expand(p)
       } else if (p.id.startsWith('0-')) {
         const j = Number(p.id.slice(2))
-        const value = (custom || inputs[index])[j]
+        const value = (custom || defaults)[j]
         const change = {
           ArrowDown: value - 0.05,
           ArrowLeft: value - 0.05,
@@ -162,7 +122,7 @@ export function initNetwork(panel) {
     })
     // Keyboard and assistive-technology activation have no pointer sequence.
     p.node.addEventListener('click', (event) => {
-      if (!event.detail && !open) expand(p)
+      if (!event.detail) expand(p)
     })
   }
   diagram.addEventListener('pointerdown', (event) => {
@@ -219,15 +179,18 @@ export function initNetwork(panel) {
   window.addEventListener('portfolio:languagechange', describe)
   panel.querySelector('.signal-reset').addEventListener('click', () => {
     custom = null
-    index = 0
-    elapsed = 530
+    step = 0
+    elapsed = 240
     sample()
     draw()
   })
   function sample() {
-    const data = custom || inputs[index]
-    const { values, edges } = infer(data)
-    panel.dataset.input = custom ? 'manual' : String(index)
+    const data = custom || defaults
+    const { values, edges, text, characters } = characterFrame(step, data)
+    outputText.textContent = text
+    panel.dataset.input = custom ? 'manual' : String(step)
+    panel.dataset.step = String(step)
+    tokens.forEach((el, i) => (el.textContent = glyph(characters[i])))
     rails.forEach((rail, i) => {
       rail.querySelector('text').textContent = data[i].toFixed(2)
       rail.querySelector('.track-value').setAttribute('stroke-dasharray', data[i] + ' 1')
@@ -245,14 +208,20 @@ export function initNetwork(panel) {
     for (const line of lines) {
       const [l, j, k] = line.dataset.edge.split('-').map(Number)
       const v = edges[l][k][j]
-      line.classList.toggle('conducts', v > 0.38)
-      line.style.setProperty('--power', String(Math.min(0.94, 0.14 + Math.abs(v) * 0.66)))
+      const strongest = Math.max(...edges[l][k])
+      line.classList.toggle('conducts', v > 0.07 && v >= 0.78 * strongest)
+      line.style.setProperty('--power', String(Math.min(0.96, 0.13 + Math.abs(v) * 1.4)))
     }
-    scores.forEach((el, i) => {
-      el.textContent = (output[i] * 100).toFixed(1) + '%'
+    bytes.forEach((el, i) => {
+      el.textContent = hex(characters[i])
       el.classList.toggle('winner', output[i] === Math.max(...output))
     })
     describe()
+  }
+  function advance() {
+    step = (step + 1) % (greeting.length + 1)
+    elapsed = 0
+    sample()
   }
   function draw() {
     for (let l = 0; l < 3; l++) {
@@ -263,12 +232,9 @@ export function initNetwork(panel) {
   function tick(now) {
     if (previous) elapsed += Math.min(100, now - previous)
     previous = now
-    if (elapsed >= duration) {
-      elapsed %= duration
-      if (!custom && !drag) {
-        index = (index + 1) % inputs.length
-        sample()
-      }
+    if (elapsed >= (step === greeting.length ? 2500 : duration)) {
+      if (!drag) advance()
+      else elapsed = 0
     }
     draw()
     frame = requestAnimationFrame(tick)
@@ -280,17 +246,14 @@ export function initNetwork(panel) {
     play.querySelector('use').setAttribute('href', running ? '#pause' : '#run')
     play.querySelector('[data-lang=en]').textContent = running ? 'Pause' : 'Run'
     play.querySelector('[data-lang=zh]').textContent = running ? '暂停' : '运行'
-    if (!open && active && running && visible && !document.hidden) frame = requestAnimationFrame(tick)
+    if (active && running && visible && !document.hidden) frame = requestAnimationFrame(tick)
   }
   play.addEventListener('click', () => {
     running = !running
     sync()
   })
   next.addEventListener('click', () => {
-    custom = null
-    index = (index + 1) % inputs.length
-    elapsed = 530
-    sample()
+    advance()
     draw()
   })
   reduced.addEventListener('change', (event) => {
@@ -309,6 +272,7 @@ export function initNetwork(panel) {
   sync()
   return (selected) => {
     active = selected
+    if (!active && open) space.close()
     sync()
   }
 }

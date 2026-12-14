@@ -88,28 +88,46 @@ html:lang(zh) [data-net-lang=en],html:lang(en) [data-net-lang=zh] {display:none}
 .signal-reset:hover {background:var(--wash)}
 .network-hint {position:absolute;bottom:1.2%;left:3%;display:flex;gap:8px;align-items:center;font:500 11px var(--mono);color:var(--muted);pointer-events:none}
 .network-hint .icon {width:17px;height:17px}
-#neural-space {position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:none;border-radius:0;background:#080b13;color:#f5f9ff;overflow:hidden;animation:none;--signal:#ff6829}
-#neural-space::backdrop {background:#080b13}
-.space-stage,.space-stage canvas {width:100%;height:100%;display:block;outline-offset:-4px;touch-action:none}
-.space-stage {background:radial-gradient(ellipse at 54% 44%,#10243b 0%,#090f1b 49%,#060912 78%);cursor:grab}
-.space-stage:active{cursor:grabbing}
-.space-header,.space-foot {position:absolute;left:0;right:0;display:flex;justify-content:space-between;gap:15px;pointer-events:none;align-items:center;padding:clamp(22px,3.4vw,60px)}
-.space-header {top:0;background:linear-gradient(#060912f7,#060912aa 60%,transparent)}
-.space-header .mono {gap:13px;font-size:14px;letter-spacing:.1em}
-.space-count {color:#b5c5d8;margin-top:9px;font:500 12px var(--mono);letter-spacing:.02em}
-.space-foot {bottom:0;background:linear-gradient(transparent,#060912b8 39%,#060912f2);padding-bottom:max(env(safe-area-inset-bottom),clamp(24px,3.4vw,60px))}
-.space-foot p {font-size:14px;color:#d1dbe7}
-.space-tools {display:flex;gap:9px}
-#neural-space button {display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:auto;white-space:nowrap;height:44px;padding-inline:14px;border:1px solid #546176;border-radius:6px;color:white;background:#101727db;font-size:14px}
-#neural-space .space-close,#neural-space .space-reset {width:44px;padding:0}
+
+.net-output {position:absolute;right:3%;top:4px;display:flex;align-items:center;gap:9px;height:42px;white-space:pre;font:500 clamp(15px,1.35vw,24px)/1 var(--mono);letter-spacing:-.045em;color:var(--ink);z-index:2}
+.net-output i {color:var(--signal);font-style:normal;font-weight:700}
+.net-caret {width:.46em;height:1.04em;background:var(--signal);margin-left:-6px}
+#network[data-running=true] .net-caret {animation:blink-caret 1.1s steps(1) infinite}
+@keyframes blink-caret {50%{opacity:.18}}
+.net-diagram {position:relative;z-index:1}
+#neural-space {position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
+.space-stage {position:absolute;inset:9% 0;outline-offset:-3px;pointer-events:auto;mask-image:radial-gradient(ellipse 50% 50% at center,#000 62%,transparent);background:transparent}
+.space-stage canvas {width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;background:transparent}
+.network-stage:has(#neural-space:not([hidden])) :is(.net-diagram,.network-hint) {visibility:hidden;pointer-events:none}
+.space-stage:focus {outline:none}
+.space-stage:focus-visible {outline:2px solid var(--focus)}
+.space-header,.space-foot {position:relative;display:flex;align-items:center;gap:8px;z-index:2;margin:0 2% 0;pointer-events:auto}
+.space-header {margin-right:auto;order:1}
+.space-count {color:var(--muted);font:500 11px var(--mono);letter-spacing:-.01em}
+.space-header .mono {font-size:10px}
+.space-foot {order:2;margin-left:0}
+.space-foot p {font:500 11px var(--mono);color:var(--muted)}
+.space-tools {display:flex;gap:5px}
+#neural-space button {display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;height:33px;padding-inline:9px;border:1px solid var(--line);border-radius:5px;background:var(--paper);font-size:12px}
+#neural-space .space-close,#neural-space .space-reset {width:33px;padding:0}
+#neural-space .space-close {background:var(--ink);color:var(--paper)}
 #neural-space .space-previous svg {transform:rotate(180deg)}
-#neural-space button:enabled:hover {background:#253751;border-color:#8a9db9}
+#neural-space button:enabled:hover {border-color:var(--signal)}
 #neural-space button:disabled {opacity:.48;cursor:default}
-#neural-space :focus-visible {outline-color:#ffa16e}
+@media(max-width:1320px){
+ .space-foot p {display:none}
+}
 @media(max-width:1050px){
  .network-hint {font-size:10px;bottom:0}
  .signal-reset {width:39px;height:39px}
  .input-rail text {font-size:19px}
+ .net-output {height:35px;font-size:14px}
+ .space-count {font-size:10px}
+ #neural-space button {padding-inline:7px}
+}
+@media(max-width:900px){
+ #neural-space .space-tools span {display:none}
+ #neural-space .space-tools button {width:33px;padding:0}
 }
 @media(max-width:760px){
  .network-hint {left:0;bottom:-6px;font-size:10px;gap:5px}
@@ -117,22 +135,22 @@ html:lang(zh) [data-net-lang=en],html:lang(en) [data-net-lang=zh] {display:none}
  .network figcaption {margin-top:27px}
  .signal-reset {width:36px;height:39px}
  .network .caption div:first-child {font-size:10px}
- .space-foot {flex-direction:column;align-items:start;padding:18px 18px max(22px,env(safe-area-inset-bottom))}
- .space-foot p {font-size:12px}
- .space-header {padding:20px}
- .space-header .mono {font-size:12px}
- .space-count {font-size:11px}
- .space-tools {width:100%}
- .space-tools button:not(.space-reset) {flex:1}
+ .net-output {top:-48px;right:0;font-size:clamp(12px,3vw,17px);gap:6px;height:37px}
+ .net-caret {margin-left:-4px}
+ .space-stage {inset:0 0 13%}
+ .space-header,.space-foot {margin-inline:0;margin-bottom:-8px}
+ .space-header .mono,.space-count {font-size:9px}
 }
-@media(max-width:400px) {
+@media(max-width:430px){
+ .scene-switch button {padding-inline:8px;gap:5px;font-size:11px}
  .network .signal-step .icon {display:none}
  .network .motion,.network .signal-step {padding-inline:7px}
  .network .motion {min-width:0}
 }
-@media(max-width:350px){
- .signal-run svg {display:none}
+@media(max-width:365px){
+ .signal-run svg,.scene-switch .icon {display:none}
  .network .caption {font-size:9px}
  .network .caption div:first-child{font-size:9px}
+ #neural-space .space-tools button,#neural-space .space-close {width:29px;height:30px}
 }
 @media(scripting:none) {.signal-reset,.network-hint {display:none}}

@@ -1,8 +1,9 @@
-// A procedural, explorable graph, separate from the small inference example.
+// A procedural, explorable graph, separate from the greeting animation.
 // Vertices live in world coordinates. Perspective, picking and edge depth all
 // use the same camera, including on devices without a WebGL context.
 const tau = Math.PI * 2
-const palette = ['#ff762b', '#ffaf46', '#48ddff', '#357ffc', '#9a7aff', '#ed79e4', '#7ff4dc']
+const night = ['#ff762b', '#ffaf46', '#48ddff', '#357ffc', '#9a7aff', '#ed79e4', '#7ff4dc']
+const day = ['#ff6618', '#fb920e', '#009fdc', '#246cff', '#7548ee', '#d237bd', '#02b49a']
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x))
 const smooth = (t) => t * t * (3 - 2 * t)
 function randomSource(seed) {
@@ -116,14 +117,14 @@ export function growGraph(seed, origin, scale, portrait, first) {
   return { nodes, edges, root, origin, scale, age: 0 }
 }
 
-function sprite(color) {
+function sprite(color, light = false) {
   const tile = document.createElement('canvas')
   tile.width = tile.height = 96
   const ctx = tile.getContext('2d')
   const gradient = ctx.createRadialGradient(48, 48, 0, 48, 48, 48)
   for (const [p, tint] of [
-    [0, '#ffffff'],
-    [0.067, '#fffefd'],
+    [0, light ? color : '#ffffff'],
+    [0.067, light ? color : '#fffefd'],
     [0.105, color],
     [0.16, color + 'b0'],
     [0.28, color + '55'],
@@ -137,18 +138,33 @@ function sprite(color) {
 }
 
 export function createSpace(onClose) {
-  const dialog = document.querySelector('#neural-space')
-  const stage = dialog.querySelector('.space-stage')
+  const region = document.querySelector('#neural-space')
+  const stage = region.querySelector('.space-stage')
   const canvas = stage.querySelector('canvas')
   const ctx = canvas.getContext('2d')
-  const readout = dialog.querySelector('.space-count')
-  const back = dialog.querySelector('.space-previous')
-  const pause = dialog.querySelector('.space-motion')
-  const reset = dialog.querySelector('.space-reset')
-  const close = dialog.querySelector('.space-close')
+  const readout = region.querySelector('.space-count')
+  const back = region.querySelector('.space-previous')
+  const pause = region.querySelector('.space-motion')
+  const reset = region.querySelector('.space-reset')
+  const close = region.querySelector('.space-close')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const sprites = palette.map(sprite)
+  let light = false,
+    palette = night,
+    sprites = []
+  function updatePalette() {
+    light = document.documentElement.dataset.theme !== 'dark'
+    palette = light ? day : night
+    sprites = palette.map((color) => sprite(color, light))
+  }
+  updatePalette()
+  window.addEventListener('portfolio:themechange', () => {
+    updatePalette()
+    wake()
+  })
   const pointers = new Map()
+  let onScreen = true,
+    startX = 0.5,
+    startY = 0.5
   let width = 0,
     height = 0,
     focal = 1,
@@ -187,8 +203,14 @@ export function createSpace(onClose) {
     readout.textContent = zh()
       ? nodes + ' 个节点  /  ' + edges + ' 条连接'
       : nodes.toLocaleString('en-US') + ' nodes  /  ' + edges.toLocaleString('en-US') + ' links'
-    dialog.dataset.depth = String(groups.length)
+    region.dataset.depth = String(groups.length)
     back.disabled = groups.length <= 1
+    back.setAttribute('aria-label', zh() ? '上一步' : 'Back one level')
+    pause.setAttribute(
+      'aria-label',
+      zh() ? (playing ? '暂停旋转' : '开始旋转') : playing ? 'Hold rotation' : 'Orbit',
+    )
+
     close.setAttribute('aria-label', zh() ? '关闭三维网络' : 'Close 3D network')
     reset.setAttribute('aria-label', zh() ? '重置视角' : 'Reset view')
     stage.setAttribute(
@@ -198,8 +220,8 @@ export function createSpace(onClose) {
         : 'Arrow keys rotate, plus and minus zoom, Enter expands a node',
     )
     pause.querySelector('use').setAttribute('href', playing ? '#pause' : '#run')
-    pause.querySelector('[data-lang=en]').textContent = playing ? 'Pause' : 'Run'
-    pause.querySelector('[data-lang=zh]').textContent = playing ? '暂停' : '运行'
+    pause.querySelector('[data-lang=en]').textContent = playing ? 'Hold' : 'Orbit'
+    pause.querySelector('[data-lang=zh]').textContent = playing ? '停转' : '旋转'
   }
   function targetGroup() {
     const g = groups.at(-1)
@@ -234,7 +256,7 @@ export function createSpace(onClose) {
     targetGroup()
   }
   function wake() {
-    if (!frame && dialog.open && !document.hidden) frame = requestAnimationFrame(render)
+    if (!frame && !region.hidden && onScreen && !document.hidden) frame = requestAnimationFrame(render)
   }
   function glow(color, x, y, r, alpha) {
     ctx.globalAlpha = alpha
@@ -246,7 +268,7 @@ export function createSpace(onClose) {
   }
   function render(now) {
     frame = 0
-    if (!dialog.open || document.hidden) return
+    if (region.hidden || document.hidden || !onScreen) return
     const dt = last ? Math.min(0.052, (now - last) / 1000) : 0.016
     last = now
     if (playing) {
@@ -260,8 +282,13 @@ export function createSpace(onClose) {
       sy = Math.sin(yaw),
       cp = Math.cos(pitch),
       sp = Math.sin(pitch)
+    ctx.globalCompositeOperation = 'source-over'
+    ctx.globalAlpha = 1
     ctx.clearRect(0, 0, width, height)
-    ctx.globalCompositeOperation = 'lighter'
+    const growth = reduced.matches ? 1 : smooth(clamp(groups[0].age / 0.88, 0, 1))
+    const screenX = width * (startX + (0.5 - startX) * growth)
+    const screenY = height * (startY + (0.5 - startY) * growth)
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter'
     let busy =
       playing || Math.abs(distance - zoom) > 0.05 || center.some((v, i) => Math.abs(v - aim[i]) > 0.05)
     for (const g of groups) {
@@ -269,7 +296,7 @@ export function createSpace(onClose) {
       const newest = g === groups.at(-1)
       if (g.age < 1.35) busy = true
       const { origin: o } = g
-      const intensity = (newest ? 1 : 0.25) * (width < 680 ? 0.72 : 1)
+      const intensity = (newest ? 1 : 0.24) * (width < 500 ? 0.75 : 0.9)
       for (const v of g.nodes) {
         const t = smooth(clamp((g.age - v.delay) / 0.72, 0, 1))
         const dx = o.x + (v.x - o.x) * t - center[0],
@@ -281,20 +308,20 @@ export function createSpace(onClose) {
           z = dy * sp + z0 * cp
         const depth = distance - z
         const k = focal / Math.max(depth, 2)
-        v.sx = width * 0.5 + x * k
-        v.sy = height * 0.5 + y * k
+        v.sx = screenX + x * k
+        v.sy = screenY + y * k
         v.k = depth > distance * 0.12 && t > 0.035 ? k : 0
         v.light = clamp((distance / depth - 0.11) * 0.91, 0.09, 1) * t
         v.inView = v.k > 0 && v.sx > -30 && v.sx < width + 30 && v.sy > -30 && v.sy < height + 30
         if (v.hub && v.inView)
-          glow(v.color, v.sx, v.sy, Math.min(230, k * g.scale * 53), intensity * 0.125 * v.light)
+          glow(v.color, v.sx, v.sy, Math.min(175, k * g.scale * 38), intensity * 0.07 * v.light)
       }
       ctx.lineWidth = 0.84
       for (const e of g.edges) {
         const { a, b } = e
         if (!a.k || !b.k || (!a.inView && !b.inView)) continue
         const strength = Math.min(a.light, b.light)
-        ctx.globalAlpha = (e.bridge ? 0.138 : 0.28) * strength * intensity
+        ctx.globalAlpha = (e.bridge ? 0.105 : 0.26) * strength * intensity
         ctx.strokeStyle = palette[a.color]
         ctx.beginPath()
         segment(a, b)
@@ -308,8 +335,14 @@ export function createSpace(onClose) {
       }
       for (const v of g.nodes) {
         if (!v.inView) continue
-        const radius = clamp(v.size * v.k * g.scale * 0.51, 0.74, 16)
-        glow(v.color, v.sx, v.sy, radius * 7.6, intensity * v.light * (v.delay < 0.058 && !v.hub ? 0.42 : 0.9))
+        const radius = clamp(v.size * v.k * g.scale * 0.56, 0.64, 9)
+        glow(
+          v.color,
+          v.sx,
+          v.sy,
+          radius * 7.6,
+          intensity * v.light * (v.delay < 0.058 && !v.hub ? 0.42 : 0.9),
+        )
       }
     }
     const hit = hover || selected
@@ -334,6 +367,9 @@ export function createSpace(onClose) {
     else last = 0
   }
   function pick(x, y, range) {
+    const rect = canvas.getBoundingClientRect()
+    x -= rect.left
+    y -= rect.top
     let closest = null,
       best = range * range
     for (const g of groups.slice().reverse()) {
@@ -413,6 +449,7 @@ export function createSpace(onClose) {
   canvas.addEventListener(
     'wheel',
     (e) => {
+      if (!e.ctrlKey && !e.metaKey) return
       e.preventDefault()
       magnify(Math.exp(clamp(e.deltaY * 0.0015, -0.23, 0.23)))
     },
@@ -441,49 +478,59 @@ export function createSpace(onClose) {
     describe()
     wake()
   })
-  close.addEventListener('click', () => dialog.close())
-  dialog.addEventListener('close', () => {
+  function dismiss() {
+    if (region.hidden) return
+    const source = document.querySelector('[data-neuron="' + region.dataset.origin + '"]')
+    const returnFocus = region.contains(document.activeElement)
+    region.hidden = true
     cancelAnimationFrame(frame)
     last = frame = 0
     groups = []
     pointers.clear()
     hover = selected = drag = null
     onClose()
+    if (returnFocus) source?.focus({ preventScroll: true })
+  }
+  close.addEventListener('click', dismiss)
+  document.addEventListener('keydown', (e) => {
+    if (!region.hidden && e.key === 'Escape' && !document.querySelector('dialog[open]')) dismiss()
   })
-  window.addEventListener('resize', () => {
-    if (dialog.open) resize()
+  new ResizeObserver(() => {
+    if (!region.hidden) resize()
+  }).observe(stage)
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting
+    last = 0
+    wake()
+  }).observe(stage)
+  window.addEventListener('portfolio:languagechange', () => {
+    if (!region.hidden) describe()
   })
   document.addEventListener('visibilitychange', () => {
     last = 0
     wake()
   })
   reduced.addEventListener('change', (e) => {
-    if (!dialog.open || !e.matches) return
+    if (region.hidden || !e.matches) return
     playing = false
     groups.forEach((g) => (g.age = 2))
     describe()
     wake()
   })
   return {
+    close: dismiss,
     enter(id, x, y) {
-      if (dialog.open) return
       const [layer, cell] = id.split('-').map(Number)
       seed = 1001 + layer * 47 + cell * 131
-      dialog.dataset.origin = id
+      region.dataset.origin = id
       playing = !reduced.matches
-      dialog.showModal()
+      region.hidden = false
+      const rect = stage.getBoundingClientRect()
+      startX = clamp((x - rect.left) / rect.width, 0, 1)
+      startY = clamp((y - rect.top) / rect.height, 0, 1)
       resize()
       resetAll()
       stage.focus({ preventScroll: true })
-      if (!reduced.matches) {
-        dialog.animate(
-          [
-            { clipPath: 'circle(14px at ' + x + 'px ' + y + 'px)' },
-            { clipPath: 'circle(155vmax at ' + x + 'px ' + y + 'px)' },
-          ],
-          { duration: 540, easing: 'cubic-bezier(.22,.72,.27,1)' },
-        )
-      }
     },
   }
 }

@@ -1,19 +1,20 @@
 ---
-import {widths,inputs,infer} from '../scripts/network.js';
-const {values,edges}=infer(inputs[0]);
+import {widths,characterFrame,glyph,hex,greeting} from '../scripts/greeting.js';
+const {values,edges,characters}=characterFrame(0);
 const nodes=widths.map((n:number,l:number)=>Array.from({length:n},(_,j)=>{
   const u=j-(n-1)/2;
   const value=values[l]![j]!;
   return {x:l===0?36+value*104:[0,273,441,592][l]!+u*5,y:[276,262,246,251][l]!+u*[82,70,70,94][l]!,l,j,value};
 }));
 const paths=nodes.slice(0,-1).flatMap((layer,l)=>layer.flatMap(from=>nodes[l+1]!.map(to=>({
-  key:[l,from.j,to.j].join('-'),level:l,active:edges[l]![to.j]![from.j]!>.38,
+  key:[l,from.j,to.j].join('-'),level:l,active:edges[l]![to.j]![from.j]!>0 && edges[l]![to.j]![from.j]!>=.68*Math.max(...edges[l]![to.j]!),
   path:'M'+from.x+' '+from.y+'L'+to.x+' '+to.y
 }))));
 ---
 <figure id="network" class="network">
   <div class="network-stage">
     <i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+    <div class="net-output" role="group" aria-label="Hello, World!"><i aria-hidden="true">&gt;</i><span class="generated">{greeting}</span><span class="net-caret" aria-hidden="true"></span></div>
     <svg class="net-diagram" viewBox="0 0 720 510" role="group" aria-labelledby="net-title">
       <defs>
         <radialGradient id="core" cx=".34" cy=".22" r=".8">
@@ -24,8 +25,8 @@ const paths=nodes.slice(0,-1).flatMap((layer,l)=>layer.flatMap(from=>nodes[l+1]!
         </radialGradient>
       </defs>
       <g class="network-labels" aria-hidden="true">
-        <text x="28" y="97" data-net-lang="en">INPUT</text><text x="28" y="97" data-net-lang="zh">输入</text>
-        <text x="572" y="92" data-net-lang="en">OUTPUT</text><text x="572" y="92" data-net-lang="zh">输出</text>
+        <text x="28" y="97" data-net-lang="en">SIGNAL</text><text x="28" y="97" data-net-lang="zh">信号</text>
+        <text x="572" y="92" data-net-lang="en">ASCII</text><text x="572" y="92" data-net-lang="zh">字符编码</text>
         <path class="lead" d="M88 92h48m-8 -6 8 6-8 6m-32 0-8-6 8-6"/>
       </g>
       {nodes[0]!.map(({y,j,value})=><g class="input-rail" data-rail={j} aria-hidden="true">
@@ -40,52 +41,53 @@ const paths=nodes.slice(0,-1).flatMap((layer,l)=>layer.flatMap(from=>nodes[l+1]!
         <path d={path} class="flow" pathLength="100"/>
       </g>)}
       {nodes.flat().map(({x,y,l,j,value})=><g transform={'translate('+x+' '+y+')'} data-neuron={l+'-'+j}
-          data-x={x} data-y={y} tabindex="0" role="button" aria-label={'Expand neuron '+(l+1)+'.'+(j+1)} aria-haspopup="dialog"
+          data-x={x} data-y={y} tabindex="0" role="button" aria-label={'Expand neuron '+(l+1)+'.'+(j+1)} aria-controls="neural-space" aria-expanded="false"
           class:list={['neuron',{lit:l===3?value===Math.max(...values[3]!):value>.52}]}>
         <circle class="hit" r="34" fill="transparent"/>
         <circle class="orbit" r="23.5" />
         <circle class="level" r="23.5" fill="none" stroke-width="2.3" pathLength="100" transform="rotate(-90)" stroke-dasharray={value*100+' 100'}/>
         <circle class="core" r="16.5"/>
-        {l===3?<text class="output-id" text-anchor="middle" y="5">{'ABC'[j]}</text>:<ellipse cx="-5" cy="-6" rx="4" ry="2.8" transform="rotate(-25)" fill="#fff" fill-opacity=".5"/>}
+        {l===3?<text class="output-id" text-anchor="middle" y="5">{glyph(characters[j])}</text>:<ellipse cx="-5" cy="-6" rx="4" ry="2.8" transform="rotate(-25)" fill="#fff" fill-opacity=".5"/>}
       </g>)}
       {nodes[3]!.map(({x,y,j,value})=><g>
         <path d={'M'+(x+28)+' '+y+'H642'} class="lead"/>
-        <text x="652" y={y+6} data-score={j} class:list={['score',{winner:value===Math.max(...values[3]!)}]}>{(value*100).toFixed(1)}%</text>
+        <text x="652" y={y+6} data-byte={j} class:list={['score',{winner:value===Math.max(...values[3]!)}]}>{hex(characters[j])}</text>
       </g>)}
     </svg>
-    <div class="network-hint">
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="m6 6 4 14 3-6 6-3zM2 8H0m3-5L1 1m7 1V0m6 5 2-2M5 14l-2 2"/></svg>
-      <span data-lang="en">Click any node to expand · Drag inputs</span>
-      <span data-lang="zh" hidden>点击任意节点展开 · 拖动左侧调节输入</span>
-    </div>
-  </div>
-  <figcaption>
-    <div class="caption mono">
-      <div id="net-title"><span data-lang="en">Neural network</span><span data-lang="zh" hidden>神经网络</span></div>
-      <div>4 → 6 → 6 → 3</div>
-    </div>
-    <button class="motion signal-run" type="button"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span data-lang="en">Pause</span><span data-lang="zh" hidden>暂停</span></button>
-    <button class="signal-step" type="button"><span data-lang="en">Next input</span><span data-lang="zh" hidden>下组输入</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
-    <button class="signal-reset" type="button" aria-label="Reset inputs" title="Reset inputs"><svg class="icon" aria-hidden="true"><use href="#restore"/></svg></button>
-  </figcaption>
-</figure>
-<dialog id="neural-space" aria-labelledby="space-title">
+<div id="neural-space" hidden role="region" aria-labelledby="space-title">
   <div class="space-stage" tabindex="0" role="group" aria-label="Interactive 3D network">
     <canvas aria-hidden="true"></canvas>
   </div>
   <div class="space-header">
     <div>
-      <div class="mono" id="space-title"><i class="slashes"></i><span data-lang="en">Neural network</span><span data-lang="zh" hidden>神经网络</span></div>
+      <div class="mono" id="space-title"><span data-lang="en">3D illustration</span><span data-lang="zh" hidden>三维示意</span></div>
       <div class="space-count" aria-live="polite"></div>
     </div>
-    <button type="button" class="space-close" autofocus aria-label="Close 3D network"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    <button type="button" class="space-close" aria-label="Close 3D network"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
   </div>
   <div class="space-foot">
-    <p><span data-lang="en">Click a node to branch out · Drag to orbit · Scroll or pinch to zoom</span><span data-lang="zh" hidden>点击节点继续展开 · 拖动旋转 · 滚轮或双指缩放</span></p>
+    <p><span data-lang="en">Drag to orbit · Tap to expand</span><span data-lang="zh" hidden>拖动旋转 · 点击继续展开</span></p>
     <div class="space-tools">
       <button type="button" class="space-previous" disabled><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg><span data-lang="en">Back</span><span data-lang="zh" hidden>上一步</span></button>
       <button type="button" class="space-motion"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span data-lang="en">Pause</span><span data-lang="zh" hidden>暂停</span></button>
       <button type="button" class="space-reset" aria-label="Reset view"><svg class="icon" aria-hidden="true"><use href="#restore"/></svg></button>
     </div>
   </div>
-</dialog>
+</div>
+
+    <div class="network-hint">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="m6 6 4 14 3-6 6-3zM2 8H0m3-5L1 1m7 1V0m6 5 2-2M5 14l-2 2"/></svg>
+      <span data-lang="en">Click any node to explore · Drag inputs</span>
+      <span data-lang="zh" hidden>点击任意节点展开 · 拖动左侧调节输入</span>
+    </div>
+  </div>
+  <figcaption>
+    <div class="caption mono">
+      <div id="net-title"><span data-lang="en">Neural network</span><span data-lang="zh" hidden>神经网络</span></div>
+      <div><span data-lang="en">Text animation</span><span data-lang="zh" hidden>字符动画</span></div>
+    </div>
+    <button class="motion signal-run" type="button"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span data-lang="en">Pause</span><span data-lang="zh" hidden>暂停</span></button>
+    <button class="signal-step" type="button"><span data-lang="en">Step</span><span data-lang="zh" hidden>下一字</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button class="signal-reset" type="button" aria-label="Reset inputs" title="Reset inputs"><svg class="icon" aria-hidden="true"><use href="#restore"/></svg></button>
+  </figcaption>
+</figure>

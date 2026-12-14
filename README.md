@@ -24,7 +24,7 @@ npm run test:e2e
 
 The homepage uses the same published collections as the article routes. It starts with all entries visible, newest first. Server-rendered links work without JavaScript. With JavaScript, visitors can preview entries, jump to their starting months and filter by type. Selected project copy and the six highlighted routes are in `src/data/featured.ts`.
 
-The homepage opens on a small, hand-weighted neural network. Drag the inputs or change them with the arrow keys. Click or press Enter on any neuron to explore a procedural 3D graph. The expanded graph is an illustration, separate from the 19-node calculation. The Gears button switches to the mechanical study.
+The homepage animates the characters in “Hello, World!” with their ASCII codes. The signals are illustrative. Drag a dial to change its brightness, step through the greeting or reset. Selecting any node opens a transparent, explorable 3D graph inside the same frame. The rest of the page remains available. The Gears button switches to the mechanical study.
 
 The interactive planetary gear study lives in `src/scripts/gears/`. Drag or use the arrow keys to orbit. Space starts and pauses motion, and Home resets the view. The model stays still until started. Three local WebP views serve browsers without WebGL 2. The drawings illustrate mechanisms and research questions. They do not report experimental measurements.
 
