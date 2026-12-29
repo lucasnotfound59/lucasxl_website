@@ -1,10 +1,14 @@
 ---
+import {getCollection} from 'astro:content';
 import B from './Bilingual.astro';
 import CaseDrawing from './CaseDrawing.astro';
 
 type Props={footer?:boolean};
 const {footer=false}=Astro.props;
 const titleId=footer?'footer-lab-title':'work-lab-title';
+const inkwell=footer?(await getCollection('projectMeta',
+  ({data})=>data.slug==='inkwell'&&data.status==='published'
+))[0]?.data.website:undefined;
 const links=[
   {
     href:'/lab', icon:'delay',
@@ -22,10 +26,12 @@ const links=[
   },
 ] as const;
 ---
-<nav id={footer?'lab-links':undefined} class={footer?'footer-lab':'work-links'} aria-labelledby={titleId}>
+<nav id={footer?'lab-links':undefined} class={footer?'footer-lab':'work-links'} data-inkwell={inkwell?true:undefined} aria-labelledby={titleId}>
   <span id={titleId} class={footer?'visually-hidden':'mono'}>
     {!footer&&<i class="slashes" aria-hidden="true"></i>}
-    {footer
+    {inkwell
+      ? <B en="Experiments, failure archive and Inkwell" zh="互动实验、失败档案与 Inkwell"/>
+      : footer
       ? <B en="Experiments and failure archive" zh="互动实验与失败档案"/>
       : <B en="Interactive research" zh="互动研究"/>}
   </span>
@@ -36,6 +42,11 @@ const links=[
       <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
     </a>
   ))}
+  {inkwell&&<a href={inkwell} target="_blank" rel="noreferrer">
+    <CaseDrawing icon="pen"/>
+    <B en="Inkwell" zh="Inkwell 官网"/>
+    <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+  </a>}
 </nav>
 
 <style>
@@ -58,6 +69,13 @@ const links=[
   .footer-lab :global(.case-drawing) {width:clamp(56px,5.6vw,96px);flex:none;color:#f6f6f5}
   .footer-lab .icon {width:1em;height:1em;margin-left:auto;color:#ff8756}
   .footer-lab a:is(:hover,:focus-visible) {color:#ff8756}
+  @media(min-width:1161px){
+    .footer-lab[data-inkwell] {grid-template-columns:1fr 1.35fr 1.1fr .95fr}
+    .footer-lab[data-inkwell] a {gap:min(.9vw,16px);padding-inline:min(1.2vw,22px)}
+    .footer-lab[data-inkwell] a:first-of-type {padding-left:0}
+    .footer-lab[data-inkwell] a:last-of-type {padding-right:0}
+    .footer-lab[data-inkwell] :global(.case-drawing) {width:min(4.6vw,80px)}
+  }
   @media(min-width:901px) and (max-width:1100px){
     .footer-lab {grid-template-columns:1fr 1.24fr 1fr}
   }
@@ -65,6 +83,13 @@ const links=[
     .footer-lab {grid-template-columns:minmax(0,1fr)}
     .footer-lab a {padding:14px 0;gap:14px;font-size:17px}
     .footer-lab a+a {border-left:none;border-top:1px solid #ffffff40}
+  }
+  @media(min-width:721px) and (max-width:1160px){
+    .footer-lab[data-inkwell] {grid-template-columns:1fr 1fr}
+    .footer-lab[data-inkwell] a {padding:17px 0;border:0;gap:10px;font-size:16px}
+    .footer-lab[data-inkwell] a:nth-of-type(odd) {padding-right:16px}
+    .footer-lab[data-inkwell] a:nth-of-type(even) {padding-left:16px;border-left:1px solid #ffffff40}
+    .footer-lab[data-inkwell] a:nth-of-type(n+3) {border-top:1px solid #ffffff40}
   }
   @media(max-width:350px){
     .footer-lab a {gap:9px;font-size:16px}

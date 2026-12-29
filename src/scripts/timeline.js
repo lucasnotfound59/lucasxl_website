@@ -187,6 +187,7 @@ function bindPreviews(links, rows) {
   const byRoute = new Map(rows.map((row) => [row.pathname, row]))
   const detail = dialog.querySelector('.detail')
   const next = detail.querySelector('.primary')
+  const website = detail.querySelector('.website-link')
   function fill(row) {
     const zh = document.documentElement.lang === 'zh-CN'
     const text = (selector) =>
@@ -195,6 +196,9 @@ function bindPreviews(links, rows) {
     detail.querySelector('h2').textContent = text('h4')
     detail.querySelector('p').textContent = zh ? row.dataset.summaryZh : row.dataset.summaryEn
     next.href = row.pathname
+    website.hidden = !row.dataset.website
+    if (row.dataset.website) website.href = row.dataset.website
+    else website.removeAttribute('href')
     if (row.dataset.featured) detail.dataset.featured = row.dataset.featured
     else delete detail.dataset.featured
   }

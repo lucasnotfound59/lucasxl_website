@@ -67,7 +67,13 @@ test('preview dialogs link to full entries and keep shared slugs distinct',async
     const dialog=page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('heading')).toHaveText(await cards.nth(i).locator('h4').innerText());
-    await expect(dialog.getByRole('link')).toHaveAttribute('href',href);
+    await expect(dialog.getByRole('link',{name:'Read full entry'})).toHaveAttribute('href',href);
+    await expect(dialog.getByRole('link')).toHaveCount(i===0?2:1);
+    if(i===0){
+      const website=dialog.getByRole('link',{name:'Visit website'});
+      await expect(website).toHaveAttribute('href','https://example.com/editor/');
+      await expect(website).toHaveAttribute('target','_blank');
+    }
     if(i===2){
       await dialog.getByRole('link').click();
     }else{
@@ -77,6 +83,19 @@ test('preview dialogs link to full entries and keep shared slugs distinct',async
   }
   await expect(page).toHaveURL('/projects/shared-entry');
   await expect(page.locator('article.research-project')).toBeVisible();
+});
+
+test('the project website remains accessible from the translated preview and article',async({page})=>{
+  await page.goto('/#timeline');
+  await page.locator('[data-language-choice=zh]').click();
+  await page.locator('[data-entry=engineering-entry]').click();
+  const website=page.getByRole('link',{name:'访问官网'});
+  await expect(website).toHaveAttribute('href','https://example.com/editor/');
+  await page.getByRole('link',{name:'阅读详情'}).click();
+  await expect(page).toHaveURL('/projects/engineering-entry');
+  await expect(website).toHaveAttribute('href','https://example.com/editor/');
+  await page.locator('[data-language-choice=en]').click();
+  await expect(page.getByRole('link',{name:'Visit website'})).toHaveAttribute('href','https://example.com/editor/');
 });
 
 test('timeline filters show matching entries and years in either language',async({page})=>{

@@ -25,6 +25,13 @@ describe('published entry external links',()=>{
     expect(metaSchema.safeParse(publishedEntryWith('https://example.com/project')).success)
       .toBe(true);
   });
+  it('keeps the optional website URL and requires HTTPS for it',()=>{
+    const entry=publishedEntryWith('https://example.com');
+    const website='https://example.com/editor/';
+    expect(metaSchema.parse({...entry,website}).website).toBe(website);
+    expect(metaSchema.safeParse({...entry,website:'http://example.com/editor/'}).success).toBe(false);
+    expect(metaSchema.safeParse({...entry,website:'javascript:alert(1)'}).success).toBe(false);
+  });
 
   it.each(['javascript:alert(1)','data:text/html,unsafe','ftp://example.com/file'])(
     'rejects the unsafe scheme in %s',

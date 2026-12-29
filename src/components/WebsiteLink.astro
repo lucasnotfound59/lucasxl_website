@@ -1,0 +1,15 @@
+---
+import B from './Bilingual.astro';
+type Props={href?:string};
+const {href}=Astro.props;
+---
+<a class="text-link website-link" href={href} hidden={!href} target="_blank" rel="noreferrer">
+  <B en="Visit website" zh="访问官网"/>
+  <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+</a>
+
+<style>
+  .website-link {width:fit-content;min-height:44px;font-weight:600}
+  .website-link .icon {color:var(--signal)}
+  .website-link:hover {color:var(--focus)}
+</style>

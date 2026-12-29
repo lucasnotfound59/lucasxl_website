@@ -6,6 +6,7 @@
   "category": "Fixture",
   "status": "published",
   "cover": "/images/default-cover.svg",
+  "website": "https://example.com/editor/",
   "order": 0,
   "links": []
 }

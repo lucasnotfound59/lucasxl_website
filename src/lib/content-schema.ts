@@ -16,6 +16,7 @@ export const metaSchema=z.object({
   status:z.enum(['draft','published']),
   cover:z.string().startsWith('/images/'),
   order:z.number().int().nonnegative(),
+  website:linkSchema.shape.url.optional(),
   links:z.array(linkSchema).default([])
 }).superRefine((value,context)=>{
   if(value.kind==='experience'&&value.template!=='experience'){

@@ -126,6 +126,7 @@ button.month-tick:hover {background-color:var(--wash)}
 .project[data-featured] .project-name .icon {order:2}
 .project[data-featured] .mono:before {background:var(--rainbow)}
 .detail {position:relative;isolation:isolate}
+.detail-actions {display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}
 .detail[data-featured]:before {mask-image:linear-gradient(black,transparent 78%)}
 .detail[data-featured] .mono {gap:.65em;color:var(--ink)}
 .detail[data-featured] .mono:before {width:16px;height:16px}

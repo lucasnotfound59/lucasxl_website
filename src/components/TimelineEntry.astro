@@ -18,7 +18,7 @@ const label=types[meta.template];
 ---
 <a href={entry.route} class="row" data-timeline-entry data-preview
    data-entry={meta.slug} data-entry-type={meta.template} data-featured={highlightFor(meta)}
-   data-month={period.startDate} data-summary-en={en.summary} data-summary-zh={zh.summary}>
+   data-month={period.startDate} data-website={meta.website} data-summary-en={en.summary} data-summary-zh={zh.summary}>
   <span class="mono" data-lang-group>
     <span data-lang="en">{formatPeriod(period,'en')}</span>
     <span data-lang="zh" hidden>{formatPeriod(period,'zh')}</span>

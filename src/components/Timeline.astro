@@ -2,6 +2,7 @@
 import type {getTimelineGroups} from '../lib/content';
 import {ui} from '../i18n/ui';
 import TimelineEntry from './TimelineEntry.astro';
+import WebsiteLink from './WebsiteLink.astro';
 
 type Props={groups:Awaited<ReturnType<typeof getTimelineGroups>>};
 const {groups}=Astro.props;
@@ -67,7 +68,10 @@ const count=groups.reduce((total,group)=>total+group.entries.length,0);
     <div class="mono"></div>
     <h2 id="detail-title"></h2>
     <p></p>
-    <a class="primary"><span data-lang="en">Read full entry</span><span data-lang="zh" hidden>阅读详情</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <div class="detail-actions">
+      <a class="primary"><span data-lang="en">Read full entry</span><span data-lang="zh" hidden>阅读详情</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <WebsiteLink />
+    </div>
   </div>
 </dialog>
 

@@ -1,6 +1,7 @@
 ---
 import EntryNavigation from '../components/EntryNavigation.astro';
 import MediaFigure from '../components/MediaFigure.astro';
+import WebsiteLink from '../components/WebsiteLink.astro';
 import {profile} from '../data/profile';
 import {highlightFor} from '../data/featured';
 import {lessons} from '../data/lessons';
@@ -53,6 +54,7 @@ const zh=entry.zh?.data??entry.en.data;
         <span data-lang="en">{en.summary}</span>
         <span data-lang="zh" hidden>{zh.summary}</span>
       </p>
+      {entry.meta.website&&<WebsiteLink href={entry.meta.website} />}
       {lab&&<a class="text-link experiment-link" href={lab}>
         <span data-lang="en">{lab==='/lab'?'Try the delay experiment':'Try the confidence experiment'}</span>
         <span data-lang="zh" hidden>{lab==='/lab'?'体验控制延迟':'体验信心校准'}</span>
@@ -62,6 +64,7 @@ const zh=entry.zh?.data??entry.en.data;
 
     {showCover ? <MediaFigure
       src={entry.meta.cover}
+      fullSize={entry.meta.kind==='project'&&entry.meta.slug==='inkwell'}
       enAlt={en.coverAlt}
       zhAlt={zh.coverAlt}
     /> : diagram && <div class="entry-art" data-featured={highlightFor(entry.meta)}><Fragment set:html={diagram}/></div>}

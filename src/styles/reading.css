@@ -6,6 +6,7 @@
 }
 .page-section {max-width:820px}
 .entry-header {position:relative;margin-bottom:42px}
+.entry-header .website-link {margin-top:16px}
 .entry-return {font-size:14px;width:fit-content;color:var(--muted);margin-bottom:clamp(30px,4vw,66px)}
 .entry-return .icon {transform:rotate(180deg)}
 .entry-return:hover .icon {translate:-2px 0}
@@ -31,6 +32,8 @@ html:lang(zh) :is(.entry h1,.page-title,.entry h2,.entry h3,.entry-summary,.page
   letter-spacing:0;line-height:1.5
 }
 .media-figure,.entry-art {margin:2.6rem 0 3.5rem}
+a.media-figure {display:block;cursor:zoom-in;border-radius:6px;outline:1px solid var(--line)}
+a.media-figure:is(:hover,:focus-visible) {outline:2px solid var(--focus)}
 .media-figure img {width:100%;max-height:min(72vh,760px);object-fit:contain;background:var(--wash);border-radius:6px}
 .entry-art .project-art {width:100%;aspect-ratio:2.65}
 .entry-art .project-art svg {display:block}

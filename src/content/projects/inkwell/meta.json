@@ -1,0 +1,13 @@
+{
+  "slug": "inkwell",
+  "kind": "project",
+  "template": "engineering",
+  "category": "Writing Tools",
+  "status": "published",
+  "startDate": "2026-12",
+  "ongoing": true,
+  "cover": "/images/photos/inkwell-editor.png",
+  "order": 13,
+  "website": "https://inkwell.lucasxl.com/",
+  "links": []
+}

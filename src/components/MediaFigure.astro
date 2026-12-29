@@ -5,6 +5,7 @@ type Props={
   zhAlt:string;
   enCaption?:string;
   zhCaption?:string;
+  fullSize?:boolean;
 };
 
 const {
@@ -12,11 +13,13 @@ const {
   enAlt,
   zhAlt,
   enCaption,
-  zhCaption
+  zhCaption,
+  fullSize=false
 }=Astro.props;
+const Frame=fullSize?'a':'div';
 ---
 
-<div class="media-figure" data-lang-group>
+<Frame class="media-figure" href={fullSize?src:undefined} data-lang-group>
   <figure data-lang="en">
     <img src={src} alt={enAlt} />
     {enCaption&&<figcaption>{enCaption}</figcaption>}
@@ -25,4 +28,4 @@ const {
     <img src={src} alt={zhAlt} />
     {(zhCaption??enCaption)&&<figcaption>{zhCaption??enCaption}</figcaption>}
   </figure>
-</div>
+</Frame>

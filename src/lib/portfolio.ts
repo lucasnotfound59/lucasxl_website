@@ -15,6 +15,7 @@ export type EntryMeta={
   status:PublicationStatus;
   cover:string;
   order:number;
+  website?:string;
   links:EntryLink[];
 };
 

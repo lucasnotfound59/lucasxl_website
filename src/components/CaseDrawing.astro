@@ -1,10 +1,18 @@
 ---
 import type {lessons} from '../data/lessons'
-type Props={icon:(typeof lessons)[number]['icon']}
+type Props={icon:(typeof lessons)[number]['icon']|'pen'}
 const {icon}=Astro.props
 ---
 <svg viewBox="0 0 116 72" class="case-drawing" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
   <path d="M6 13V6h7M103 6h7v7M6 59v7h7m90 0h7v-7" opacity=".4"/>
+  {icon==='pen'&&<g>
+    <path d="M18 18h35M18 29h25M18 40h16M18 56h78" opacity=".55"/>
+    <path d="M39 51l10-25 22-6 11 16-14 15z" fill="var(--paper)"/>
+    <path d="M39 51l19-13"/>
+    <circle cx="60" cy="37" r="3" fill="var(--signal)"/>
+    <path d="M69 19l12-8 13 19-12 8z" fill="var(--signal)"/>
+    <path d="M18 51h21" stroke="var(--signal)" stroke-width="3"/>
+  </g>}
   {icon==='rank'&&<g>
     <path d="M17 15v41h82M23 23l48 27 22-12"/>
     <path stroke="var(--signal)" stroke-width="2.7" d="M23 49l70-31"/>
